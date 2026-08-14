@@ -1,0 +1,2 @@
+# Prevent GitHub Pages from processing this repo with Jekyll
+# so raw HTML files are served as-is.

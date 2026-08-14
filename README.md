@@ -6,7 +6,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `agent-platform-comparison.html` | **主网页**：全方位类比 Hermes Agent、Reasonix、DeepSeek Harness 三大开源 Agent 的异同，给出非技术岗位接入 DeepSeek V4 Flash API 的平台选型，并展望"夜间数字分身"趋势 |
+| `index.html` | **主网页**：全方位类比 Hermes Agent、Reasonix、DeepSeek Harness 三大开源 Agent 的异同，给出非技术岗位接入 DeepSeek V4 Flash API 的平台选型，并展望"夜间数字分身"趋势 |
 | `marketing-dify-guide.html` | **市场营销**实操指南：Dify + DeepSeek V4 Flash 从零搭建品牌内容工作台（知识库 + 工作流） |
 | `finance-ai-guide.html` | **财务管理**实操指南：MaxKB/AnythingLLM 本地知识库 + n8n 自动化（制度问答、报表解读、对账提醒等） |
 | `hr-ai-guide.html` | **人力资源**实操指南：FastGPT/Dify + MaxKB（JD 生成、简历初筛、制度问答机器人等） |
@@ -21,10 +21,16 @@
 ```bash
 # Python
 python -m http.server 8000
-# 访问 http://localhost:8000/agent-platform-comparison.html
+# 访问 http://localhost:8000/（即 index.html）
 ```
 
 主网页中的三个岗位卡片可点击跳转到对应子页面；每个子页面顶部有"返回总览"链接，底部有"夜间数字分身"趋势章节的延伸入口。
+
+## 在线访问（GitHub Pages）
+
+本仓库已启用 GitHub Pages，可通过以下网址在线浏览：
+
+**https://atange2023.github.io/open-agent-platform-comparison/**
 
 ## 技术说明
 
