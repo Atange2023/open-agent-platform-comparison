@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财务 AI 助手实操指南：n8n + MaxKB + DeepSeek V4 Flash 从零到自动化</title>
+<meta name="description" content="面向 0 基础财务管理人员的图文教程：本地部署 MaxKB/AnythingLLM 知识库、用 n8n 搭建自动化流程、接入 DeepSeek V4 Flash API，实现制度问答、报表解读、对账提醒、报销审核辅助等 AI 工作。">
+<style>
+/* ============ Design Tokens (navy-executive-visuals) ============ */
+:root{
+  --navy:#0B1F44;
+  --deep-navy:#07152F;
+  --navy-2:#102A56;
+  --orange:#F28C18;
+  --muted:#64748B;
+  --border:#D8E1EC;
+  --surface:#FFFFFF;
+  --bg:#F8FAFC;
+  --radius:16px;
+  --shadow:0 6px 24px rgba(11,31,68,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--navy);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1100px;margin:0 auto;padding:0 24px;}
+
+/* ============ Hero ============ */
+.hero{
+  background:
+    radial-gradient(1000px 420px at 85% -10%, rgba(242,140,24,.16), transparent 60%),
+    linear-gradient(135deg,var(--deep-navy) 0%,var(--navy) 55%,var(--navy-2) 100%);
+  color:#fff;
+  padding:72px 0 60px;
+}
+.hero .back{
+  display:inline-flex;align-items:center;gap:8px;
+  color:#C9D6EA;text-decoration:none;font-size:13.5px;font-weight:600;
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 16px;
+  margin-bottom:24px;transition:.2s;
+}
+.hero .back:hover{background:rgba(255,255,255,.1);color:#fff;}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);
+  border-radius:999px;padding:6px 16px;font-size:13px;letter-spacing:.12em;
+  color:#C9D6EA;margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(26px,3.8vw,44px);
+  line-height:1.25;font-weight:800;max-width:1000px;letter-spacing:.01em;
+}
+.hero h1 .hl{color:var(--orange);}
+.hero .sub{
+  margin-top:20px;font-size:clamp(15px,1.5vw,18px);color:#C9D6EA;
+  max-width:860px;
+}
+.hero .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;}
+.hero .meta span{
+  border:1px solid rgba(255,255,255,.2);border-radius:8px;
+  padding:6px 14px;font-size:13px;color:#E4EBF5;background:rgba(255,255,255,.05);
+}
+
+/* ============ Section scaffolding ============ */
+section{padding:60px 0;}
+section:nth-of-type(even){background:#fff;}
+.section-head{margin-bottom:34px;}
+.kicker{
+  font-size:13px;letter-spacing:.18em;color:var(--orange);font-weight:700;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.section-head h2{
+  font-size:clamp(21px,2.4vw,30px);font-weight:800;color:var(--navy);line-height:1.3;
+}
+.section-head .lead{color:var(--muted);margin-top:10px;font-size:15px;max-width:880px;}
+
+/* ============ Roadmap (progression) ============ */
+.roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:8px;}
+.road-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 14px;text-align:center;box-shadow:var(--shadow);
+}
+.road-item .n{
+  font-size:12px;font-weight:800;color:#fff;background:var(--navy);
+  width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;
+}
+.road-item .t{font-size:13px;font-weight:700;color:var(--navy-2);}
+.road-item .d{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.road-item.hot .n{background:var(--orange);}
+
+/* ============ Step cards ============ */
+.step{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px;box-shadow:var(--shadow);margin-bottom:26px;
+}
+.step-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.step-num{
+  flex:0 0 auto;width:40px;height:40px;border-radius:10px;
+  background:var(--navy);color:#fff;font-weight:800;font-size:17px;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-head h3{font-size:19px;font-weight:800;color:var(--navy);}
+.step-head .goal{font-size:13px;color:var(--muted);display:block;font-weight:600;margin-top:2px;}
+.step p.body{font-size:14.5px;color:var(--navy);margin-bottom:12px;}
+.step p.body b{color:var(--navy-2);}
+.step .tip{
+  background:rgba(242,140,24,.09);border:1px solid rgba(242,140,24,.35);
+  border-radius:10px;padding:13px 16px;font-size:13.5px;color:var(--navy);margin-top:14px;
+}
+.step .tip b{color:var(--orange);}
+.step .warn{
+  background:rgba(11,31,68,.05);border:1px solid var(--border);
+  border-radius:10px;padding:13px 16px;font-size:13.5px;color:var(--navy);margin-top:14px;
+}
+.step .warn b{color:var(--orange);}
+.extend{
+  display:flex;gap:16px;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 24px;box-shadow:var(--shadow);margin-top:34px;
+}
+.extend b{color:var(--navy-2);}
+.extend p{font-size:13.5px;color:var(--muted);}
+.extend a{color:var(--orange);font-weight:800;text-decoration:none;border-bottom:1px dotted rgba(242,140,24,.6);}
+
+/* code blocks */
+pre{
+  background:var(--deep-navy);color:#E4EBF5;border-radius:10px;
+  padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.7;margin:12px 0;
+  font-family:Consolas,Menlo,monospace;
+}
+pre .cm{color:#7D93B8;}
+pre .ok{color:#7BC47F;}
+code.inline{
+  font-family:Consolas,Menlo,monospace;font-size:12.5px;background:var(--bg);
+  border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--navy-2);
+}
+
+/* checklist */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:10px;margin:10px 0 4px;}
+.checklist li{
+  font-size:14px;color:var(--navy);padding-left:30px;position:relative;
+}
+.checklist li::before{
+  content:"";position:absolute;left:2px;top:3px;width:18px;height:18px;
+  border:2px solid var(--navy);border-radius:5px;
+}
+.checklist li.done::after{
+  content:"✓";position:absolute;left:5px;top:0;color:var(--orange);font-weight:800;font-size:14px;
+}
+
+/* sub-steps (numbered inline) */
+ol.sub{list-style:none;counter-reset:sub;display:flex;flex-direction:column;gap:12px;margin:10px 0;}
+ol.sub>li{
+  counter-increment:sub;font-size:14px;color:var(--navy);padding-left:40px;position:relative;
+}
+ol.sub>li::before{
+  content:counter(sub);
+  position:absolute;left:0;top:0;width:26px;height:26px;border-radius:7px;
+  background:var(--navy-2);color:#fff;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+ol.sub>li b{color:var(--navy-2);}
+
+/* ============ Scenario map ============ */
+.scen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.scen-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.scen-card .t{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:16.5px;}
+.scen-card .type{
+  display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;
+  background:rgba(242,140,24,.12);color:var(--orange);border-radius:6px;padding:3px 10px;
+  align-self:flex-start;
+}
+.scen-card p{font-size:13.5px;color:var(--muted);}
+.scen-card .prompt{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;font-size:12.5px;color:var(--navy-2);line-height:1.6;
+}
+.scen-card .prompt b{display:block;font-size:11px;letter-spacing:.1em;color:var(--orange);margin-bottom:6px;}
+
+/* ============ Pitfalls ============ */
+.pit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.pit-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);
+}
+.pit-card .p-label{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--orange);margin-bottom:8px;}
+.pit-card h4{font-size:15.5px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.pit-card p{font-size:13.5px;color:var(--muted);}
+.pit-card p b{color:var(--navy);}
+
+/* ============ Takeaway ============ */
+.takeaway{
+  background:var(--deep-navy);color:#fff;padding:48px 0;
+}
+.takeaway .bar{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--radius);padding:26px 30px;display:flex;gap:20px;align-items:flex-start;
+}
+.takeaway .ic{flex:0 0 auto;}
+.takeaway .t-label{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--orange);margin-bottom:10px;}
+.takeaway p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;font-weight:600;}
+.takeaway p b{color:var(--orange);}
+
+footer.site{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:26px 0;text-align:center;font-size:12.5px;color:var(--muted);
+}
+
+/* ============ Responsive ============ */
+@media (max-width:1024px){
+  .roadmap{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:760px){
+  .hero{padding:56px 0 48px;}
+  .roadmap{grid-template-columns:repeat(2,1fr);}
+  .scen-grid,.pit-grid{grid-template-columns:1fr;}
+  section{padding:44px 0;}
+  .step{padding:22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Hero ================= -->
+<header class="hero">
+  <div class="container">
+    <a class="back" href="agent-platform-comparison.html#roles">← 返回总览：开源 Agent 选型简报</a>
+    <div class="eyebrow">Finance × MaxKB/AnythingLLM × n8n × DeepSeek V4 Flash · 实操指南</div>
+    <h1>一个下午上线：财务人员用 <span class="hl">本地知识库 + n8n 自动化</span> 把 DeepSeek V4 Flash 变成合规助手</h1>
+    <p class="sub">面向完全不会写代码的财务人员：先部署本地知识库（MaxKB 或 AnythingLLM）接制度与报表资料，再用 n8n 把"定时读取 → AI 解读 → 推送通知"做成自动化，覆盖制度问答、报表解读、对账提醒、报销审核辅助等高频场景——全程数据不出域。</p>
+    <div class="meta">
+      <span>全程零代码 · 本地部署数据安全</span>
+      <span>预计耗时：60–90 分钟</span>
+      <span>组合：MaxKB/AnythingLLM + n8n + V4 Flash</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= Roadmap ================= -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Roadmap · 六步路线图</div>
+      <h2>财务场景的路线与营销不同：先"安全"（本地知识库），再"自动化"（n8n）</h2>
+      <p class="lead">财务数据敏感度高，因此第 2–4 步优先保证"数据不出域"，第 5 步才接自动化。</p>
+    </div>
+    <div class="roadmap">
+      <div class="road-item"><div class="n">1</div><div class="t">准备 API Key</div><div class="d">DeepSeek 开放平台</div></div>
+      <div class="road-item"><div class="n">2</div><div class="t">部署本地知识库</div><div class="d">MaxKB / AnythingLLM</div></div>
+      <div class="road-item"><div class="n">3</div><div class="t">接入 V4 Flash</div><div class="d">模型 + Embedding</div></div>
+      <div class="road-item hot"><div class="n">4</div><div class="t">财务知识库</div><div class="d">制度·报表·政策</div></div>
+      <div class="road-item"><div class="n">5</div><div class="t">n8n 自动化</div><div class="d">对账·摘要·提醒</div></div>
+      <div class="road-item"><div class="n">6</div><div class="t">权限与发布</div><div class="d">分级·留痕·验收</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 1 ================= -->
+<section id="step1">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <h3>准备 DeepSeek API Key<span class="goal">目标：拿到 sk- 开头的密钥，能在平台看到余额</span></h3>
+      </div>
+      <p class="body">与营销指南相同，这是所有后续步骤的<b>通行证</b>。财务团队使用频率不高但对话长，V4 Flash 的低单价非常适合"查询型"用法。</p>
+      <ol class="sub">
+        <li>打开 <b>DeepSeek 开放平台</b>（<code class="inline">platform.deepseek.com</code>）注册登录；</li>
+        <li><b>API Keys</b> → <b>创建 API Key</b> → 复制并保存到内部密码管理器（不要发到群里）；</li>
+        <li><b>充值</b>小额（如 ¥50）——制度问答与报表解读属于轻量调用，长期成本很低；</li>
+        <li>在 <b>模型 &amp; 价格</b> 页确认当前对话模型标识（常见 <code class="inline">deepseek-chat</code>，V4 Flash 独立型号以官方文档为准），记下来备用。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>手上有 API Key、Base URL（<code class="inline">https://api.deepseek.com</code>）、模型名三样东西。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 2 ================= -->
+<section id="step2">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <h3>部署本地知识库平台<span class="goal">目标：浏览器能打开 MaxKB/AnythingLLM 界面，注册管理员账号</span></h3>
+      </div>
+      <p class="body"><b>财务场景的第一原则是数据安全</b>：制度、报表、台账都属于内部敏感信息，因此优先选<b>可本地部署</b>的开源知识库。二选一：</p>
+      <ul class="checklist">
+        <li class="done"><b>MaxKB</b>（推荐）——国内开源，开箱即用，界面友好，问答机器人 30 分钟可上线，适合"制度问答"优先的团队</li>
+        <li class="done"><b>AnythingLLM</b>——轻量桌面/服务版，单机部署极简，适合个人或小团队</li>
+      </ul>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">2.1 安装 Docker Desktop（若已装可跳过）</h4>
+      <ol class="sub">
+        <li>下载安装 <b>Docker Desktop for Windows</b>，安装后重启电脑一次；</li>
+        <li>启动后验证：终端输入 <code class="inline">docker --version</code> 能输出版本号。</li>
+      </ol>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">2.2 一键启动 MaxKB（以 MaxKB 为例）</h4>
+<pre>docker run -d --name=maxkb -p 8080:8080 \
+  -v ~/.maxkb:/var/lib/postgresql/data \
+  -e DB_PASSWORD=请改成强密码 1panel/maxkb</pre>
+      <ol class="sub">
+        <li>等待镜像拉取完成（约几分钟）；</li>
+        <li>浏览器访问 <code class="inline">http://localhost:8080</code>，用初始账号（安装界面提示）登录并<b>立即修改密码</b>；</li>
+        <li>进入主界面，确认左侧有"知识库 / 应用 / 模型"菜单。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>能登录 MaxKB 管理界面。若用 AnythingLLM，安装对应桌面版或 Docker 版后同样能看到"工作区"界面。</div>
+      <div class="warn"><b>安全提醒：</b>本地部署意味着数据只在本机/内网。给知识库平台设置强密码，并限制只有财务团队的内网 IP 可访问管理界面。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 3 ================= -->
+<section id="step3">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <h3>接入 DeepSeek V4 Flash<span class="goal">目标：模型列表可选 V4 Flash，测试对话正常返回</span></h3>
+      </div>
+      <p class="body">在 MaxKB 的"模型设置"中添加 DeepSeek 供应商（OpenAI 兼容），与 Dify 的操作逻辑一致。</p>
+      <ol class="sub">
+        <li>MaxKB 顶部进入 <b>模型管理</b>（或设置 → 模型）→ <b>添加模型</b> → 选择 <b>DeepSeek</b> 或"OpenAI 兼容"类型；</li>
+        <li>填入 API Key 与 Base URL <code class="inline">https://api.deepseek.com</code>，模型名填第 1 步记录的名称；</li>
+        <li>保存后点击<b>测试</b>，发送一句 <code class="inline">你好，请用一句话介绍你自己</code>，能回复即成功；</li>
+        <li><b>重要：</b>知识库需要 <b>Embedding 模型</b>做向量化，DeepSeek 不提供 Embedding 接口，需二选一：</li>
+      </ol>
+      <ul class="checklist">
+        <li>本地方案：Docker 跑 <code class="inline">ollama pull bge-m3</code>，在 MaxKB 添加 <b>Ollama</b> 供应商选 <code class="inline">bge-m3</code>（免费、数据不出域，推荐）</li>
+        <li>云方案：添加任一 OpenAI 兼容的 Embedding 服务并填入 Key</li>
+      </ul>
+      <div class="tip"><b>验收：</b>对话模型与 Embedding 模型都能通过测试。MaxKB 的"模型设置"里会区分对话模型与向量模型两个入口。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 4 ================= -->
+<section id="step4">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">4</div>
+        <h3>建立财务知识库<span class="goal">目标：知识库可检索，制度问答能命中原文并标注出处</span></h3>
+      </div>
+      <p class="body"><b>财务 AI 的准确度 = 资料质量</b>。让 AI 先"读"你的制度原文，回答时引用条款，而不是凭模型记忆猜。</p>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:14px 0 8px;">4.1 准备资料（按敏感度分级）</h4>
+      <ul class="checklist">
+        <li>财务制度与报销办法（必传，优先级最高）</li>
+        <li>税务政策、发票管理、费用标准说明</li>
+        <li>财务报表编制口径与常用科目解释</li>
+        <li>供应商/客户对账流程说明、审批权限表</li>
+        <li class="done"><b>不要上传：</b>含个人隐私的明细台账、未审计的原始凭证、含商业机密的价格信息——敏感数据单独评估</li>
+      </ul>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">4.2 建库并上传</h4>
+      <ol class="sub">
+        <li>MaxKB → <b>知识库</b> → <b>创建知识库</b> → 命名如"财务制度库"；</li>
+        <li>上传文件（PDF/Word/TXT），分段与索引保持默认；</li>
+        <li>在"召回测试"中提问如"差旅住宿费报销上限是多少"，能返回对应条款原文即成功；</li>
+        <li>建议按主题拆多个库：制度库 / 报表口径库 / 税务政策库，后续可分别挂到不同应用。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>三类资料（制度/口径/政策）各自成库、可检索。财务问答必须做到"引用原文、标注出处"，做不到就继续补资料。</div>
+      <div class="warn"><b>纪律：</b>政策会变。税务政策更新后要<b>重新上传最新文件并重建索引</b>，并在库内注明生效日期，避免 AI 引用过期条款。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 5 ================= -->
+<section id="step5">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Scenarios · 财务场景落地</div>
+      <h2>六个场景：知识库管"问答"，n8n 管"自动化"</h2>
+      <p class="lead">前三个场景用知识库平台直接搭建（问答型），后三个用 n8n 实现（流程型）。自动化场景全部需要"人工复核"环节。</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">5</div>
+        <h3>搭建问答应用（MaxKB 通用方法）<span class="goal">复制三个问答应用：制度问答、报表解读、税务速查</span></h3>
+      </div>
+      <ol class="sub">
+        <li>MaxKB → <b>应用</b> → <b>创建应用</b> → 选"简单对话"或"知识库问答"模式；</li>
+        <li>绑定对应知识库（制度库 / 报表口径库 / 税务政策库）；</li>
+        <li>在系统提示词中强调：<b>只依据知识库原文回答并标注出处；资料缺失时明确说明，不编造</b>；</li>
+        <li>调试满意后点发布，得到网页问答链接。</li>
+      </ol>
+    </div>
+
+    <div class="scen-grid">
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>财务制度问答</div>
+        <span class="type">知识库问答 · 全员可用</span>
+        <p>报销标准、审批流程、差旅规定……同事先问 AI，答不出的再问财务，减少重复咨询。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是公司财务制度助手。只依据"财务制度库"原文回答，回答时注明依据的文件与条款；资料库未收录时明确告知，不猜测、不编造。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 14h6M9 17h4"/></svg>报表口径解读</div>
+        <span class="type">知识库问答 · 财务内部</span>
+        <p>把报表编制口径与科目说明喂进去，AI 解释"为什么这个数这么算""口径差异在哪"。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是报表口径解读助手。基于"报表口径库"解释财务指标的计算口径、取数逻辑与常见差异；回答必须引用口径文档章节。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><circle cx="18" cy="15" r="2.6"/></svg>税务政策速查</div>
+        <span class="type">知识库问答 · 财务内部</span>
+        <p>把最新税务政策文件入库，回答"这条政策适用我们吗"时先引条款再给建议。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是税务政策速查助手。依据"税务政策库"回答，必须注明政策文号与生效日期；政策更新后提示以最新入库版本为准。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 8h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 14 2 2 4-4"/></svg>报销审核辅助</div>
+        <span class="type">n8n 自动化 · 审核前初判</span>
+        <p>把报销单摘要丢给工作流，AI 按制度库检查金额上限、票据要求，输出"待人工确认清单"。</p>
+        <div class="prompt"><b>工作流节点</b>开始（输入：报销明细）→ LLM（提示词：对照财务制度库逐项检查限额/要件，输出合规项、疑点项、缺件项，<b>最终结论由人工确认</b>）→ 结束。模型选 V4 Flash。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>对账提醒</div>
+        <span class="type">n8n 自动化 · 定时任务</span>
+        <p>每周五 17:00，n8n 自动读取应收/应付清单 → AI 比对账龄 → 把"逾期提醒"推送到财务群。</p>
+        <div class="prompt"><b>工作流节点</b>Schedule Trigger（每周五 17:00）→ 读取数据源（CSV/API/表格）→ LLM（提示词：按账龄规则标记逾期与临期，输出清单）→ 通知（企业微信/飞书/邮件）→ 结束。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>资金费用摘要</div>
+        <span class="type">n8n 自动化 · 每日摘要</span>
+        <p>每天早 9:00，AI 自动生成昨日收支与费用变动摘要，管理层上班即看，不用等财务手工汇报。</p>
+        <div class="prompt"><b>工作流节点</b>Schedule Trigger（每天 09:00）→ 读取昨日数据 → LLM（提示词：输出资金变动摘要、费用异常点、需关注事项，标注"自动生成，仅供参考"）→ 推送到管理群 → 结束。</div>
+      </article>
+    </div>
+
+    <div class="step" style="margin-top:26px;">
+      <div class="tip" style="margin-top:0;"><b>n8n 速成（第一个自动化 20 分钟）：</b>自部署 n8n（<code class="inline">docker run -p 5678:5678 -d n8nio/n8n</code>）→ 创建 Workflow → 拖入"Schedule Trigger → HTTP Request 或 Spreadsheet → AI/LangChain 节点或 HTTP 调 DeepSeek → 通知节点" → 在 DeepSeek 节点配置 API Key 与模型名 → 测试运行 → 开启定时。流程型场景（报销初判 / 对账提醒 / 资金摘要）都按这个骨架复制。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 6 ================= -->
+<section id="step6">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">6</div>
+        <h3>权限分级与验收<span class="goal">目标：不同角色看到不同应用，关键流程留痕可审计</span></h3>
+      </div>
+      <ol class="sub">
+        <li><b>分级开放：</b>"财务制度问答"全员可用；"报表口径 / 税务速查 / 自动化流程"仅限财务团队登录访问；</li>
+        <li><b>留痕：</b>开启知识库平台的访问日志与对话记录，自动化流程的通知里附带数据时间戳与免责声明；</li>
+        <li><b>复核机制：</b>自动化输出（报销初判、对账提醒、费用摘要）必须有人工确认环节，AI 只做"初判/提醒"，不做"结论"；</li>
+        <li><b>验收：</b>用手机或同事账号实测：制度问答引用原文、定时提醒准点推送、敏感库不可被非财务账号访问。</li>
+      </ol>
+      <div class="tip"><b>验收标准：</b>自动化流程连续运行一周无差错，且每个 AI 输出都有对应的人工确认路径。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Pitfalls ================= -->
+<section id="pitfalls">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Pitfalls · 避坑清单</div>
+      <h2>财务 AI 的七个红线，卡住时先看这里</h2>
+    </div>
+    <div class="pit-grid">
+      <div class="pit-card">
+        <div class="p-label">坑 1</div>
+        <h4>敏感数据入库</h4>
+        <p>原始凭证、客户隐私、未审计台账<b>严禁</b>上传。只入制度、口径、政策等"可共享内部资料"，敏感内容单独评估或不上库。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 2</div>
+        <h4>AI 直接"拍板"</h4>
+        <p>财务结果必须<b>人工复核</b>。提示词里显式要求"输出疑点清单而非结论"，自动化流程强制挂人工确认节点。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 3</div>
+        <h4>政策过期引用</h4>
+        <p>税务政策频繁变化。每个政策文件<b>标注生效日期</b>，更新后重建索引，提示词要求注明政策文号。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 4</div>
+        <h4>Embedding 模型缺失</h4>
+        <p>DeepSeek 不提供 Embedding。知识库必须<b>另配向量模型</b>（本地 Ollama + bge-m3 最省事），否则无法索引。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 5</div>
+        <h4>n8n 凭据泄露</h4>
+        <p>n8n 里保存的 API Key、数据库密码会以加密形式存于本地，<b>不要截图、不要分享</b>；开启 n8n 自身的访问认证。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 6</div>
+        <h4>定时任务时区错误</h4>
+        <p>n8n 默认按服务器时区触发。<b>确认 Schedule Trigger 时区为北京时间</b>（Asia/Shanghai），否则"每日 9 点"会变成凌晨执行。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="extend">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <p><b>延伸 · 正在发生的新趋势：</b>本指南覆盖"白天实时问答 + 定时自动化"落地。当财务需求升级为<b>夜间数字分身</b>——下班后让 AI 追踪宏观数据、调研竞对公开财报，次日清晨交付数据支撑简报——实现方法见总览页 <a href="agent-platform-comparison.html#trend">"夜间数字分身"趋势章节 →</a></p>
+  </div>
+</div>
+
+</main>
+
+<!-- ================= Takeaway ================= -->
+<footer class="takeaway">
+  <div class="container">
+    <div class="bar">
+      <div class="ic">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-13h-7l1-7z"/></svg>
+      </div>
+      <div>
+        <div class="t-label">核心结论 · KEY TAKEAWAY</div>
+        <p>财务接入 AI 的正确姿势是 <b>"本地知识库 + 流程自动化 + 人工复核"</b>：MaxKB/AnythingLLM 让制度与口径"可检索可引用"，n8n 让对账、摘要、提醒"自动跑起来"，而 DeepSeek V4 Flash 提供低成本的聪明大脑。财务 AI 的边界不是技术，而是<b>数据边界与复核纪律</b>——守住这两条，财务团队当天就能把重复咨询与手工摘要交出去。</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<footer class="site">
+  <div class="container">Navy Executive Visuals · DeepSeek Harness 生成 · 2026-08 · 本指南基于 MaxKB / AnythingLLM / n8n 通用操作流程编写，具体界面以所部署版本为准</div>
+</footer>
+
+</body>
+</html>

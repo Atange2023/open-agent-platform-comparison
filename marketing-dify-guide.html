@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>市场营销 AI 助手实操指南：Dify + DeepSeek V4 Flash 从零到上线</title>
+<meta name="description" content="面向 0 基础市场营销人员的图文教程：如何自部署 Dify，接入 DeepSeek V4 Flash API，建立品牌知识库，实现品牌文案、竞品分析、社媒选题、活动方案与批量内容改写等 AI 辅助工作。">
+<style>
+/* ============ Design Tokens (navy-executive-visuals) ============ */
+:root{
+  --navy:#0B1F44;
+  --deep-navy:#07152F;
+  --navy-2:#102A56;
+  --orange:#F28C18;
+  --muted:#64748B;
+  --border:#D8E1EC;
+  --surface:#FFFFFF;
+  --bg:#F8FAFC;
+  --radius:16px;
+  --shadow:0 6px 24px rgba(11,31,68,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--navy);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1100px;margin:0 auto;padding:0 24px;}
+
+/* ============ Hero ============ */
+.hero{
+  background:
+    radial-gradient(1000px 420px at 85% -10%, rgba(242,140,24,.16), transparent 60%),
+    linear-gradient(135deg,var(--deep-navy) 0%,var(--navy) 55%,var(--navy-2) 100%);
+  color:#fff;
+  padding:72px 0 60px;
+}
+.hero .back{
+  display:inline-flex;align-items:center;gap:8px;
+  color:#C9D6EA;text-decoration:none;font-size:13.5px;font-weight:600;
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 16px;
+  margin-bottom:24px;transition:.2s;
+}
+.hero .back:hover{background:rgba(255,255,255,.1);color:#fff;}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);
+  border-radius:999px;padding:6px 16px;font-size:13px;letter-spacing:.12em;
+  color:#C9D6EA;margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(26px,3.8vw,44px);
+  line-height:1.25;font-weight:800;max-width:1000px;letter-spacing:.01em;
+}
+.hero h1 .hl{color:var(--orange);}
+.hero .sub{
+  margin-top:20px;font-size:clamp(15px,1.5vw,18px);color:#C9D6EA;
+  max-width:860px;
+}
+.hero .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;}
+.hero .meta span{
+  border:1px solid rgba(255,255,255,.2);border-radius:8px;
+  padding:6px 14px;font-size:13px;color:#E4EBF5;background:rgba(255,255,255,.05);
+}
+
+/* ============ Section scaffolding ============ */
+section{padding:60px 0;}
+section:nth-of-type(even){background:#fff;}
+.section-head{margin-bottom:34px;}
+.kicker{
+  font-size:13px;letter-spacing:.18em;color:var(--orange);font-weight:700;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.section-head h2{
+  font-size:clamp(21px,2.4vw,30px);font-weight:800;color:var(--navy);line-height:1.3;
+}
+.section-head .lead{color:var(--muted);margin-top:10px;font-size:15px;max-width:880px;}
+
+/* ============ Roadmap (progression) ============ */
+.roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:8px;}
+.road-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 14px;text-align:center;box-shadow:var(--shadow);
+}
+.road-item .n{
+  font-size:12px;font-weight:800;color:#fff;background:var(--navy);
+  width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;
+}
+.road-item .t{font-size:13px;font-weight:700;color:var(--navy-2);}
+.road-item .d{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.road-item.hot .n{background:var(--orange);}
+
+/* ============ Step cards ============ */
+.step{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px;box-shadow:var(--shadow);margin-bottom:26px;
+}
+.step-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.step-num{
+  flex:0 0 auto;width:40px;height:40px;border-radius:10px;
+  background:var(--navy);color:#fff;font-weight:800;font-size:17px;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-head h3{font-size:19px;font-weight:800;color:var(--navy);}
+.step-head .goal{font-size:13px;color:var(--muted);display:block;font-weight:600;margin-top:2px;}
+.step p.body{font-size:14.5px;color:var(--navy);margin-bottom:12px;}
+.step p.body b{color:var(--navy-2);}
+.step .tip{
+  background:rgba(242,140,24,.09);border:1px solid rgba(242,140,24,.35);
+  border-radius:10px;padding:13px 16px;font-size:13.5px;color:var(--navy);margin-top:14px;
+}
+.step .tip b{color:var(--orange);}
+.step .warn{
+  background:rgba(11,31,68,.05);border:1px solid var(--border);
+  border-radius:10px;padding:13px 16px;font-size:13.5px;color:var(--navy);margin-top:14px;
+}
+.step .warn b{color:var(--orange);}
+.extend{
+  display:flex;gap:16px;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 24px;box-shadow:var(--shadow);margin-top:34px;
+}
+.extend b{color:var(--navy-2);}
+.extend p{font-size:13.5px;color:var(--muted);}
+.extend a{color:var(--orange);font-weight:800;text-decoration:none;border-bottom:1px dotted rgba(242,140,24,.6);}
+
+/* code blocks */
+pre{
+  background:var(--deep-navy);color:#E4EBF5;border-radius:10px;
+  padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.7;margin:12px 0;
+  font-family:Consolas,Menlo,monospace;
+}
+pre .cm{color:#7D93B8;}
+pre .ok{color:#7BC47F;}
+code.inline{
+  font-family:Consolas,Menlo,monospace;font-size:12.5px;background:var(--bg);
+  border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--navy-2);
+}
+
+/* checklist */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:10px;margin:10px 0 4px;}
+.checklist li{
+  font-size:14px;color:var(--navy);padding-left:30px;position:relative;
+}
+.checklist li::before{
+  content:"";position:absolute;left:2px;top:3px;width:18px;height:18px;
+  border:2px solid var(--navy);border-radius:5px;
+}
+.checklist li.done::after{
+  content:"✓";position:absolute;left:5px;top:0;color:var(--orange);font-weight:800;font-size:14px;
+}
+
+/* sub-steps (numbered inline) */
+ol.sub{list-style:none;counter-reset:sub;display:flex;flex-direction:column;gap:12px;margin:10px 0;}
+ol.sub>li{
+  counter-increment:sub;font-size:14px;color:var(--navy);padding-left:40px;position:relative;
+}
+ol.sub>li::before{
+  content:counter(sub);
+  position:absolute;left:0;top:0;width:26px;height:26px;border-radius:7px;
+  background:var(--navy-2);color:#fff;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+ol.sub>li b{color:var(--navy-2);}
+
+/* ============ Scenario map ============ */
+.scen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.scen-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.scen-card .t{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:16.5px;}
+.scen-card .type{
+  display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;
+  background:rgba(242,140,24,.12);color:var(--orange);border-radius:6px;padding:3px 10px;
+  align-self:flex-start;
+}
+.scen-card p{font-size:13.5px;color:var(--muted);}
+.scen-card .prompt{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;font-size:12.5px;color:var(--navy-2);line-height:1.6;
+}
+.scen-card .prompt b{display:block;font-size:11px;letter-spacing:.1em;color:var(--orange);margin-bottom:6px;}
+
+/* ============ Pitfalls ============ */
+.pit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.pit-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);
+}
+.pit-card .p-label{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--orange);margin-bottom:8px;}
+.pit-card h4{font-size:15.5px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.pit-card p{font-size:13.5px;color:var(--muted);}
+.pit-card p b{color:var(--navy);}
+
+/* ============ Takeaway ============ */
+.takeaway{
+  background:var(--deep-navy);color:#fff;padding:48px 0;
+}
+.takeaway .bar{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--radius);padding:26px 30px;display:flex;gap:20px;align-items:flex-start;
+}
+.takeaway .ic{flex:0 0 auto;}
+.takeaway .t-label{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--orange);margin-bottom:10px;}
+.takeaway p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;font-weight:600;}
+.takeaway p b{color:var(--orange);}
+
+footer.site{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:26px 0;text-align:center;font-size:12.5px;color:var(--muted);
+}
+
+/* ============ Responsive ============ */
+@media (max-width:1024px){
+  .roadmap{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:760px){
+  .hero{padding:56px 0 48px;}
+  .roadmap{grid-template-columns:repeat(2,1fr);}
+  .scen-grid,.pit-grid{grid-template-columns:1fr;}
+  section{padding:44px 0;}
+  .step{padding:22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Hero ================= -->
+<header class="hero">
+  <div class="container">
+    <a class="back" href="agent-platform-comparison.html#roles">← 返回总览：开源 Agent 选型简报</a>
+    <div class="eyebrow">Marketing × Dify × DeepSeek V4 Flash · 实操指南</div>
+    <h1>零代码 40 分钟：市场营销人员把 <span class="hl">DeepSeek V4 Flash</span> 变成品牌内容工作台</h1>
+    <p class="sub">本文面向完全不会写代码的市场营销人员，从注册 DeepSeek 开放平台开始，一步步自部署 Dify、接入 V4 Flash、建立品牌知识库，并落地 6 个真实营销场景：品牌文案、竞品分析、社媒选题、活动方案、批量改写、品牌问答。</p>
+    <div class="meta">
+      <span>全程零代码 · 拖拽式操作</span>
+      <span>预计耗时：40–60 分钟</span>
+      <span>成本：API 按量付费，远低于外包</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= Roadmap ================= -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Roadmap · 六步路线图</div>
+      <h2>先看全程，再动手：六个步骤，每步都有明确"做到什么算完成"</h2>
+      <p class="lead">跟着下面六个区块依次操作即可。每步末尾都有验收标准，卡住时对照检查。</p>
+    </div>
+    <div class="roadmap">
+      <div class="road-item"><div class="n">1</div><div class="t">准备 API Key</div><div class="d">DeepSeek 开放平台</div></div>
+      <div class="road-item"><div class="n">2</div><div class="t">安装 Dify</div><div class="d">Docker 一键部署</div></div>
+      <div class="road-item"><div class="n">3</div><div class="t">接入 V4 Flash</div><div class="d">配置模型供应商</div></div>
+      <div class="road-item hot"><div class="n">4</div><div class="t">品牌知识库</div><div class="d">喂企业资料</div></div>
+      <div class="road-item"><div class="n">5</div><div class="t">搭建营销应用</div><div class="d">聊天助手 + 工作流</div></div>
+      <div class="road-item"><div class="n">6</div><div class="t">发布给团队</div><div class="d">分享链接上线</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 1 ================= -->
+<section id="step1">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <h3>准备 DeepSeek API Key<span class="goal">目标：拿到一串 sk- 开头的密钥，能在平台看到余额</span></h3>
+      </div>
+      <p class="body"><b>API Key 是 Dify 调用 DeepSeek V4 Flash 的"通行证"</b>。全程只需要注册 + 充值 + 复制密钥三个动作，10 分钟完成。</p>
+      <ol class="sub">
+        <li>浏览器打开 <b>DeepSeek 开放平台</b>（<code class="inline">platform.deepseek.com</code>），用手机号或邮箱注册并登录；</li>
+        <li>进入 <b>API Keys</b> 页面 → 点击 <b>创建 API Key</b> → 复制并妥善保存（关闭页面后密钥不再完整显示，建议先粘贴到自己的记事本）；</li>
+        <li>进入 <b>充值</b> 页面，先充小额（如 ¥50）即可开始——V4 Flash 单价低，营销团队日常使用几天也就几块钱量级；</li>
+        <li>在 <b>模型 &amp; 价格</b> 页面确认当前可用的对话模型标识（常见为 <code class="inline">deepseek-chat</code>；如平台已上线 V4 Flash 独立型号，以官方文档列出的名称为准，记下来，第 3 步要用）。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>你手上有三样东西——API Key（sk- 开头）、Base URL（<code class="inline">https://api.deepseek.com</code>）、模型名。三者齐备即完成本步。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 2 ================= -->
+<section id="step2">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <h3>安装并启动 Dify<span class="goal">目标：浏览器能打开 Dify 登录页，并注册完成管理员账号</span></h3>
+      </div>
+      <p class="body"><b>Dify 是开源的低代码 LLM 应用平台</b>（GitHub 上 langgenius/dify），知识库、聊天助手、工作流都是拖拽配置，营销人员完全不需要写代码。推荐用 <b>Docker Desktop</b> 在本地电脑安装，个人或小团队够用且免费。</p>
+
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">2.1 安装 Docker Desktop（若已装可跳过）</h4>
+      <ol class="sub">
+        <li>前往 Docker 官网下载 <b>Docker Desktop for Windows</b> 并安装（安装包约 500MB，安装后需要重启电脑一次）；</li>
+        <li>启动 Docker Desktop，等待托盘鲸鱼图标变为稳定状态（首次启动会自动初始化，可能需要几分钟）；</li>
+        <li>验证：打开 PowerShell 或终端，输入下面命令，能输出版本号即成功：</li>
+      </ol>
+<pre>docker --version
+<span class="ok"># 输出类似：Docker version 27.x.x</span></pre>
+
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">2.2 一键启动 Dify</h4>
+      <ol class="sub">
+        <li>打开 PowerShell 或终端，依次执行以下三条命令（下载镜像约需几分钟，取决于网速）：</li>
+      </ol>
+<pre>git clone https://github.com/langgenius/dify.git
+cd dify/docker
+docker compose up -d</pre>
+      <ol class="sub">
+        <li>等待命令结束、无报错后，浏览器访问 <code class="inline">http://localhost/install</code>（如端口被占用，可改 <code class="inline">docker/docker-compose.yaml</code> 中的端口映射）；</li>
+        <li>按页面提示设置 <b>管理员邮箱与密码</b>，完成注册——这就是你今后登录 Dify 的账号。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>看到 Dify 主界面（左侧有"工作室 / 知识库 / 工具"菜单），并能正常登录，即完成本步。</div>
+      <div class="warn"><b>提示：</b>公司网络限制 GitHub 时，可从 gitee 镜像拉取 Dify 仓库（搜索 "dify gitee 镜像"）。Dify 部署在本地电脑，数据不出本机，品牌资料更安全。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 3 ================= -->
+<section id="step3">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <h3>在 Dify 中接入 DeepSeek V4 Flash<span class="goal">目标：模型列表中能看到并选中 V4 Flash，能发起一次测试对话</span></h3>
+      </div>
+      <p class="body">Dify 对 DeepSeek 有<b>官方内置支持</b>（OpenAI 兼容接口），只需填入 API Key，不需要任何代码。</p>
+      <ol class="sub">
+        <li>登录 Dify → 点击右上角头像 → <b>设置</b> → 左侧 <b>模型供应商</b>；</li>
+        <li>搜索 <b>DeepSeek</b> 并点击进入 → 填写 <b>API Key</b>（第 1 步复制的 sk- 密钥）；</li>
+        <li>Base URL 保持默认 <code class="inline">https://api.deepseek.com</code>（如平台文档有调整，以官方为准）；</li>
+        <li>保存后，在 <b>模型列表</b> 中确认出现对话模型（如 <code class="inline">deepseek-chat</code>；若平台已发布 V4 Flash 独立型号，选该型号即可）——<b>类型务必为"LLM/对话"，用于知识库向量化的 Embedding 模型后面单独说明</b>；</li>
+        <li>点击模型条目右侧的"测试"按钮，发送一句 <code class="inline">你好，请用一句话介绍你自己</code>，能收到回复即连接成功。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>测试对话返回正常内容，说明 Dify ↔ DeepSeek V4 Flash 链路已通。这是全流程最关键的一步。</div>
+      <div class="warn"><b>常见问题：</b>如果测试报错"Invalid API Key"，检查密钥前后是否有多余空格；报"model not found"，则把模型名改成开放平台文档中当前列出的名称（模型标识随版本迭代，以官方为准）。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 4 ================= -->
+<section id="step4">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">4</div>
+        <h3>建立品牌知识库<span class="goal">目标：知识库里有已索引的品牌资料，检索测试能命中原文</span></h3>
+      </div>
+      <p class="body"><b>知识库 = 把企业资料"喂"给 AI</b>。之后所有文案生成都会基于你的品牌手册与历史内容，而不是模型自带的通用知识。这一步让 AI 从"什么都知道一点"变成"懂你品牌"。</p>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:14px 0 8px;">4.1 准备资料</h4>
+      <ul class="checklist">
+        <li>品牌手册 / VI 规范（品牌名、slogan、定位、语气调性）</li>
+        <li>近 6–12 个月高质量历史推文 / 公众号文章（10–30 篇为佳）</li>
+        <li>产品介绍、定价、服务说明文档</li>
+        <li>优秀竞品的公开资料（可选，用于竞品分析场景）</li>
+      </ul>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">4.2 创建知识库并上传</h4>
+      <ol class="sub">
+        <li>左侧菜单进入 <b>知识库</b> → <b>创建知识库</b> → 命名如"品牌语料库"；</li>
+        <li>拖入准备好的文件（支持 PDF / Word / TXT / Markdown / HTML 等格式）→ 点击 <b>下一步</b>；</li>
+        <li>分段设置保持默认（或按 500 字左右分段），索引方式选 <b>高质量（向量检索）</b>；</li>
+        <li>此步需要选择 <b>Embedding 模型</b> 用于向量化——<b>DeepSeek 对话模型不提供 Embedding 接口</b>，需要额外配置一个向量模型，二选一：</li>
+      </ol>
+      <ul class="checklist">
+        <li>本地方案：Docker 跑 <code class="inline">ollama pull bge-m3</code>，在 Dify 模型供应商里添加 <b>Ollama</b>，选 <code class="inline">bge-m3</code>（免费、数据不出域，推荐）</li>
+        <li>云方案：在模型供应商中添加任一 OpenAI 兼容的 Embedding 服务，填入对应 Key</li>
+      </ul>
+      <ol class="sub">
+        <li>点击 <b>保存并处理</b>，等待分段索引完成；完成后在"召回测试"里搜一句话，能返回相关原文片段即为成功。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>知识库状态为"可用"，召回测试命中准确。品牌语料越多，后续生成内容越"像你品牌"。</div>
+      <div class="warn"><b>提醒：</b>知识库只放可公开/内部可共享的资料。含客户隐私或财务敏感信息的内容不要上传，或单独建权限更严格的库。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 5 ================= -->
+<section id="step5">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Scenarios · 营销场景落地</div>
+      <h2>搭建 6 个营销应用：聊天助手管"生成"，工作流管"批量"</h2>
+      <p class="lead">第 5 步是核心。每个场景对应一个应用：前四个用"聊天助手"（对话式取用），后两个用"工作流"（批量处理）。</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">5</div>
+        <h3>搭建一个"聊天助手"应用（通用方法）<span class="goal">建好第一个后，复制改名即可生成其他场景</span></h3>
+      </div>
+      <ol class="sub">
+        <li>Dify 顶部进入 <b>工作室</b> → <b>创建应用</b> → 选 <b>聊天助手（Chatbot）</b> → 命名如"品牌文案助手"；</li>
+        <li>在<b>编排</b>页左侧选中已接入的 V4 Flash 对话模型；</li>
+        <li>中间栏 <b>系统提示词</b> 区域粘贴下方对应场景的提示词模板（让 AI 扮演营销角色、遵守品牌语气）；</li>
+        <li>右侧 <b>知识库</b> → 添加"品牌语料库"；</li>
+        <li>点击右上角 <b>预览</b> 输入测试指令，满意后点 <b>发布</b>。</li>
+      </ol>
+    </div>
+
+    <div class="scen-grid">
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>品牌文案助手</div>
+        <span class="type">聊天助手 · 对话取用</span>
+        <p>基于品牌语料生成推文、海报文案、公众号开头与标题，保持品牌语气一致。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是【品牌名】的资深文案。严格遵守品牌手册中的语气与风格，用词克制、有记忆点。每次输出：1 个主标题、2 个备选标题、正文不超过 120 字、1 条话题标签建议。生成前先参考知识库中品牌手册。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>竞品分析助手</div>
+        <span class="type">聊天助手 · 对话取用</span>
+        <p>输入竞品名，AI 结合你上传的竞品资料与通用知识，输出定位、卖点、话术差异对比。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是市场研究分析师。用户输入竞品名称后：1) 从知识库检索该竞品的公开资料；2) 与我方品牌对比定位、目标人群、核心卖点、内容风格；3) 输出差异点清单与 3 条可借鉴打法。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 15h8"/></svg>社媒选题助手</div>
+        <span class="type">聊天助手 · 对话取用</span>
+        <p>输入本月产品重点或节日热点，AI 从品牌语料中提炼 10 个选题，并标注适用平台与形式。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是社交媒体策划。基于知识库中的品牌定位与历史爆款内容，围绕用户输入的主题给出 10 个选题，每个选题含：标题、一句话内容方向、适用平台（微信/小红书/抖音）、建议形式（图文/视频/直播）。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 8h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 14 2 2 4-4"/></svg>活动方案助手</div>
+        <span class="type">聊天助手 · 对话取用</span>
+        <p>给出活动目标、预算与时间，AI 输出含目标、人群、渠道、节奏、物料清单的完整方案骨架。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是活动策划经理。按用户输入的目标/预算/时间，输出：活动主题与核心创意、目标人群画像、渠道与节奏表、物料与人力清单、预算分配建议、风险与备选方案。参考知识库中的往期活动经验。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><circle cx="18" cy="15" r="2.6"/></svg>批量内容改写</div>
+        <span class="type">工作流 · 批量处理</span>
+        <p>一次粘贴多段原始文本（公告、产品稿、历史推文），逐条统一为品牌语气并输出表格。</p>
+        <div class="prompt"><b>工作流节点</b>开始（输入：多段文本）→ LLM（提示词：逐段改写为品牌语气，保留事实信息，输出 Markdown 表格：原文 | 改写后 | 改动说明）→ 结束。模型选 V4 Flash。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>品牌问答机器人</div>
+        <span class="type">聊天助手 · 全员可用</span>
+        <p>把品牌 FAQ、产品资料、对接流程做成全员可问的机器人，新员工也能秒查品牌规范。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是品牌内部知识助手，回答必须基于知识库原文并注明来源文档。资料中没有的答案，明确说"资料库未收录"，不要编造。</div>
+      </article>
+    </div>
+
+    <div class="step" style="margin-top:26px;">
+      <div class="tip" style="margin-top:0;"><b>工作流（批量改写）搭建速成：</b>工作室 → 创建应用 → 选 <b>工作流（Workflow）</b> → 画布中依次拖入"开始 / LLM / 结束"三个节点 → 在开始节点添加"多段文本"输入变量 → LLM 节点引用该变量并粘贴上方提示词 → 预览测试 → 发布。整个过程拖拽完成，无需代码。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 6 ================= -->
+<section id="step6">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">6</div>
+        <h3>发布并分享给团队<span class="goal">目标：同事通过链接即可使用，无需安装任何软件</span></h3>
+      </div>
+      <p class="body">Dify 发布后的应用是一个<b>网页链接</b>，发到群里即可使用；也可以嵌入企业微信/飞书，或开放 API 给其他系统。</p>
+      <ol class="sub">
+        <li>应用右上角 <b>发布</b> → 选择 <b>发布为网页应用</b>；</li>
+        <li>复制生成的链接（形如 <code class="inline">http://你的地址/app/xxxx</code>），发到团队群或做成团队主页导航；</li>
+        <li>在应用 <b>访问控制</b> 中设置：仅登录用户可访问 / 任何人可访问（含链接）；团队内建议开启"登录后访问"，便于留痕；</li>
+        <li>（进阶）想接入飞书/企微：在应用中配置对应的渠道，即可在 IM 里直接唤起助手。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>用另一台设备（手机即可）打开分享链接，能正常对话并引用品牌语料，即全部完成。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Pitfalls ================= -->
+<section id="pitfalls">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Pitfalls · 避坑清单</div>
+      <h2>六个高频问题，卡住时先看这里</h2>
+    </div>
+    <div class="pit-grid">
+      <div class="pit-card">
+        <div class="p-label">坑 1</div>
+        <h4>模型名对不上</h4>
+        <p>模型标识随 DeepSeek 版本迭代变化。<b>以开放平台"模型与价格"页面当前列出的名称为准</b>，不要照抄教程里的旧名字。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 2</div>
+        <h4>知识库没有 Embedding 模型</h4>
+        <p>DeepSeek 对话模型<b>不能</b>做向量化。<b>必须另配一个 Embedding 模型</b>（本地 Ollama + bge-m3 最省事），否则知识库无法索引。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 3</div>
+        <h4>生成内容"不像品牌"</h4>
+        <p>多半是知识库资料太少或系统提示词没写语气要求。<b>至少上传品牌手册 + 20 篇历史内容</b>，并在提示词中显式声明语气规则。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 4</div>
+        <h4>本地电脑关机后应用不可用</h4>
+        <p>Dify 装在本地意味着电脑关机 = 服务下线。<b>团队正式使用建议部署到云服务器</b>（阿里云/腾讯云/搬瓦工均可，Docker 命令完全一致）。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 5</div>
+        <h4>API 费用超预算</h4>
+        <p>在 DeepSeek 平台设置<b>用量上限与余额预警</b>；在 Dify 里给每个应用设置不同的模型与频率限制，防止一人误操作耗尽预算。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 6</div>
+        <h4>敏感数据风险</h4>
+        <p>不要把含客户隐私、未公开财务的数据传入知识库。内部资料按需分级，<b>敏感内容单独建库并控制访问权限</b>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="extend">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <p><b>延伸 · 正在发生的新趋势：</b>本指南覆盖"白天实时问答"落地。当营销需求升级为<b>夜间数字分身</b>——下班后让 AI 跨时差调研 Reddit 热点、海外媒体与名人动态，次日清晨交付选题参考——实现方法见总览页 <a href="agent-platform-comparison.html#trend">"夜间数字分身"趋势章节 →</a></p>
+  </div>
+</div>
+
+</main>
+
+<!-- ================= Takeaway ================= -->
+<footer class="takeaway">
+  <div class="container">
+    <div class="bar">
+      <div class="ic">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-13h-7l1-7z"/></svg>
+      </div>
+      <div>
+        <div class="t-label">核心结论 · KEY TAKEAWAY</div>
+        <p>Dify + DeepSeek V4 Flash 的组合让营销团队<b>在 40 分钟内拥有自己的 AI 内容工作台</b>：API Key 解决"能力"，Docker 解决"部署"，知识库解决"懂你品牌"，聊天助手与工作流解决"场景落地"。先跑通第一个"品牌文案助手"，再按同一方法复制出竞品分析、社媒选题、活动方案与批量改写——<b>AI 营销不是未来的事，是今天下午就能上线的事</b>。</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<footer class="site">
+  <div class="container">Navy Executive Visuals · DeepSeek Harness 生成 · 2026-08 · 本指南基于 Dify 社区版通用操作流程编写，具体界面以所部署版本为准</div>
+</footer>
+
+</body>
+</html>

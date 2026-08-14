@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开源 Agent 三岔口：Hermes Agent · Reasonix · DeepSeek Harness 与非技术员工的接入路径</title>
+<meta name="description" content="全方位类比 Hermes Agent、Reasonix 与 DeepSeek Harness 三大开源 Agent 的异同，并为市场营销、财务管理、人力资源等非技术岗位给出接入 DeepSeek V4 Flash API 的开源平台选型建议。">
+<style>
+/* ============ Design Tokens (navy-executive-visuals) ============ */
+:root{
+  --navy:#0B1F44;
+  --deep-navy:#07152F;
+  --navy-2:#102A56;
+  --orange:#F28C18;
+  --muted:#64748B;
+  --border:#D8E1EC;
+  --surface:#FFFFFF;
+  --bg:#F8FAFC;
+  --radius:16px;
+  --shadow:0 6px 24px rgba(11,31,68,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--navy);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1240px;margin:0 auto;padding:0 24px;}
+
+/* ============ Hero ============ */
+.hero{
+  background:
+    radial-gradient(1000px 420px at 85% -10%, rgba(242,140,24,.16), transparent 60%),
+    linear-gradient(135deg,var(--deep-navy) 0%,var(--navy) 55%,var(--navy-2) 100%);
+  color:#fff;
+  padding:88px 0 72px;
+}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);
+  border-radius:999px;padding:6px 16px;font-size:13px;letter-spacing:.12em;
+  color:#C9D6EA;margin-bottom:22px;
+}
+.hero h1{
+  font-size:clamp(28px,4.2vw,52px);
+  line-height:1.22;font-weight:800;max-width:1080px;letter-spacing:.01em;
+}
+.hero h1 .hl{color:var(--orange);}
+.hero .sub{
+  margin-top:22px;font-size:clamp(15px,1.6vw,19px);color:#C9D6EA;
+  max-width:900px;
+}
+.hero .meta{
+  margin-top:30px;display:flex;flex-wrap:wrap;gap:10px;
+}
+.hero .meta span{
+  border:1px solid rgba(255,255,255,.2);border-radius:8px;
+  padding:6px 14px;font-size:13px;color:#E4EBF5;background:rgba(255,255,255,.05);
+}
+
+/* ============ Section scaffolding ============ */
+section{padding:64px 0;}
+section:nth-of-type(even){background:#fff;}
+.section-head{margin-bottom:40px;}
+.kicker{
+  font-size:13px;letter-spacing:.18em;color:var(--orange);font-weight:700;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.section-head h2{
+  font-size:clamp(22px,2.6vw,32px);font-weight:800;color:var(--navy);line-height:1.3;
+}
+.section-head .lead{color:var(--muted);margin-top:12px;font-size:15px;max-width:880px;}
+
+/* ============ Core Model (Center Hub) ============ */
+.hub{position:relative;}
+.hub-wrap{display:flex;align-items:stretch;gap:22px;flex-wrap:wrap;}
+.hub-center{
+  flex:0 0 240px;background:linear-gradient(160deg,var(--navy-2),var(--deep-navy));
+  color:#fff;border-radius:var(--radius);padding:28px 22px;
+  display:flex;flex-direction:column;justify-content:center;text-align:center;
+  box-shadow:var(--shadow);
+}
+.hub-center .icon{margin:0 auto 14px;}
+.hub-center h3{font-size:19px;line-height:1.35;font-weight:800;}
+.hub-center .tag{
+  display:inline-block;margin:12px auto 0;background:var(--orange);color:#fff;
+  font-size:12px;font-weight:700;border-radius:6px;padding:4px 12px;letter-spacing:.05em;
+}
+.hub-center .stats{margin-top:14px;font-size:12.5px;color:#C9D6EA;line-height:1.8;}
+.hub-sides{flex:1;min-width:320px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+.hub-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.hub-card .t{font-weight:800;color:var(--navy-2);font-size:16.5px;display:flex;align-items:center;gap:10px;}
+.hub-card .d{font-size:13.5px;color:var(--muted);}
+.hub-card .k{font-size:13px;color:var(--navy);border-top:1px dashed var(--border);padding-top:10px;}
+.hub-card .k b{color:var(--orange);font-weight:700;}
+.hub-card.accent{border-color:rgba(242,140,24,.45);}
+
+/* ============ Identity cards ============ */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.id-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+  position:relative;overflow:hidden;
+}
+.id-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:var(--navy);
+}
+.id-card.h::before{background:var(--orange);}
+.id-card .num{
+  font-size:12px;font-weight:800;color:#fff;background:var(--navy-2);
+  width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+}
+.id-card.h .num{background:var(--orange);}
+.id-card .name{font-size:19px;font-weight:800;color:var(--navy);}
+.id-card .name small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;}
+.id-card .claim{font-size:14.5px;font-weight:700;color:var(--navy-2);}
+.id-card ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:2px;}
+.id-card li{font-size:13.5px;color:var(--muted);padding-left:20px;position:relative;}
+.id-card li::before{
+  content:"";position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:2px;
+  background:var(--orange);
+}
+.id-card .src{margin-top:auto;font-size:12px;color:var(--muted);}
+.id-card .src a{color:var(--navy-2);text-decoration:none;border-bottom:1px dotted var(--border);}
+
+/* ============ Same (common ground) ============ */
+.same-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.same-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:flex-start;
+}
+.same-card .ic{flex:0 0 auto;}
+.same-card h4{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+.same-card p{font-size:13.5px;color:var(--muted);}
+
+/* ============ Difference table ============ */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);background:var(--surface);}
+table{width:100%;border-collapse:collapse;min-width:760px;}
+caption{
+  caption-side:top;text-align:left;padding:18px 20px 14px;font-weight:800;color:var(--navy);font-size:16px;
+}
+th,td{padding:14px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border);font-size:13.5px;}
+thead th{
+  background:var(--deep-navy);color:#fff;font-weight:700;font-size:14px;
+}
+thead th.hl-th{background:var(--navy);}
+tbody tr:last-child td{border-bottom:none;}
+td.dim{font-weight:800;color:var(--navy-2);width:110px;white-space:nowrap;background:rgba(216,225,236,.35);}
+td b{color:var(--navy);}
+td .yes{color:var(--orange);font-weight:800;}
+td .mid{color:var(--muted);font-weight:700;}
+
+/* ============ Role selection ============ */
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.role-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;
+}
+.role-link{display:flex;flex-direction:column;gap:14px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s,box-shadow .2s;}
+.role-link:hover{border-color:rgba(242,140,24,.55);transform:translateY(-2px);box-shadow:0 12px 30px rgba(11,31,68,.14);}
+.role-link .enter{
+  margin-top:auto;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  font-size:13px;font-weight:800;color:#fff;background:var(--navy);
+  border-radius:8px;padding:10px 18px;transition:background .2s;
+}
+.role-link:hover .enter{background:var(--orange);}
+.role-link .enter svg{transition:transform .2s;}
+.role-link:hover .enter svg{transform:translateX(4px);}
+.role-card .top{display:flex;align-items:center;gap:12px;}
+.role-card .role{font-size:18px;font-weight:800;color:var(--navy);}
+.role-card .en{font-size:12px;color:var(--muted);font-weight:600;}
+.role-card .scen{font-size:13.5px;color:var(--muted);}
+.pick{
+  background:rgba(242,140,24,.09);border:1px solid rgba(242,140,24,.4);border-radius:10px;
+  padding:14px;font-size:13.5px;
+}
+.pick .p-label{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--orange);margin-bottom:6px;}
+.pick b{color:var(--navy);}
+.pick .why{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;}
+.alt{font-size:12.5px;color:var(--muted);}
+
+/* ============ Path ============ */
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step;}
+.step{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);position:relative;
+}
+.step .n{
+  font-size:13px;font-weight:800;color:#fff;background:var(--orange);
+  width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin-bottom:14px;
+}
+.step h4{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.step p{font-size:13px;color:var(--muted);}
+.step p code{
+  font-family:Consolas,Menlo,monospace;font-size:12px;background:var(--bg);
+  border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--navy-2);
+}
+
+/* ============ Emerging Trend ============ */
+.trend-note{
+  display:flex;gap:18px;align-items:flex-start;
+  background:linear-gradient(160deg,var(--navy-2),var(--deep-navy));
+  color:#fff;border-radius:var(--radius);padding:26px 30px;box-shadow:var(--shadow);margin-bottom:30px;
+}
+.trend-note .t-label{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--orange);margin-bottom:8px;}
+.trend-note p{font-size:14.5px;line-height:1.7;}
+.trend-note p b{color:var(--orange);}
+.trend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:30px;}
+.trend-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+}
+.trend-card .top{display:flex;align-items:center;gap:12px;}
+.trend-card .role{font-size:17.5px;font-weight:800;color:var(--navy);}
+.trend-card .night{
+  align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.08em;
+  background:var(--deep-navy);color:var(--orange);border-radius:6px;padding:3px 10px;
+}
+.trend-card .scen{font-size:13.5px;color:var(--muted);}
+.trend-card .cap{
+  border-top:1px dashed var(--border);padding-top:12px;font-size:13px;color:var(--navy);
+}
+.trend-card .cap b{color:var(--orange);}
+.trend-card .cap span{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;}
+.trend-path{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:tp;
+}
+.trend-step{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);position:relative;
+}
+.trend-step .n{
+  counter-increment:tp;font-size:12px;font-weight:800;color:#fff;background:var(--orange);
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.trend-step .n::before{content:counter(tp);}
+.trend-step h4{font-size:15.5px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.trend-step p{font-size:12.5px;color:var(--muted);}
+.trend-step p b{color:var(--navy-2);}
+
+/* ============ Takeaway ============ */
+.takeaway{
+  background:var(--deep-navy);color:#fff;padding:52px 0;margin-top:8px;
+}
+.takeaway .bar{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--radius);padding:26px 30px;display:flex;gap:20px;align-items:flex-start;
+}
+.takeaway .ic{flex:0 0 auto;}
+.takeaway .t-label{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--orange);margin-bottom:10px;}
+.takeaway p{font-size:clamp(16px,1.8vw,20px);line-height:1.6;font-weight:600;}
+.takeaway p b{color:var(--orange);}
+
+/* ============ Sources ============ */
+.sources{background:var(--bg);}
+.sources ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.sources li{font-size:13px;color:var(--muted);}
+.sources a{color:var(--navy-2);text-decoration:none;border-bottom:1px dotted var(--border);}
+.sources a:hover{color:var(--orange);border-color:var(--orange);}
+
+footer.site{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:26px 0;text-align:center;font-size:12.5px;color:var(--muted);
+}
+
+/* ============ Responsive ============ */
+@media (max-width:1024px){
+  .grid3,.same-grid,.role-grid,.trend-grid{grid-template-columns:repeat(2,1fr);}
+  .hub-sides{grid-template-columns:1fr 1fr;}
+  .path,.trend-path{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:760px){
+  .hero{padding:64px 0 52px;}
+  .grid3,.same-grid,.role-grid,.path,.hub-sides,.trend-grid,.trend-path{grid-template-columns:1fr;}
+  .hub-center{flex:none;width:100%;}
+  .hub-sides{min-width:0;}
+  section{padding:48px 0;}
+  .same-card,.hub-card{flex-direction:column;}
+  .trend-note{flex-direction:column;padding:22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Hero ================= -->
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow">开源 AGENT 工作台 · 选型简报 · 2026</div>
+    <h1>三大开源 Agent 工作入口比较</h1>
+    <p class="sub">Hermes Agent、Reasonix、DeepSeek Harness 同为开源、同接 DeepSeek 模型，却面向三种截然不同的使用者。本页先厘清三者异同，再为"非技术员工 + DeepSeek V4 Flash API"给出可落地的开源平台选型与接入路径；并展望正在发生的转变——<b style="color:#F28C18">从"白天实时问答"到"夜间数字分身"</b>，框架如何替员工整夜接力干活。</p>
+    <div class="meta">
+      <span>对标对象：Hermes Agent · Reasonix · DeepSeek Harness</span>
+      <span>模型底座：DeepSeek V4 Flash API</span>
+      <span>目标读者：市场营销 / 财务管理 / 人力资源</span>
+      <span>新趋势：<a href="#trend" style="color:#F28C18;text-decoration:none;border-bottom:1px dotted rgba(242,140,24,.6);">夜间数字分身 ↓</a></span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= Core Model ================= -->
+<section id="core-model">
+  <div class="container hub">
+    <div class="section-head">
+      <div class="kicker">Core Model · 中心枢纽</div>
+      <h2>同一个 API 底座，四条截然不同的接入路线</h2>
+      <p class="lead">DeepSeek V4 Flash 是唯一的共同底座；围绕它，两个方向四条路：三个开源 Agent 走"开发者路线"，低代码平台走"业务员工路线"。</p>
+    </div>
+    <div class="hub-wrap">
+      <div class="hub-center">
+        <svg class="icon" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2 3 14h7l-1 8 11-13h-7l1-7z"/>
+        </svg>
+        <h3>DeepSeek V4 Flash API</h3>
+        <span class="tag">共同底座</span>
+        <div class="stats">百万级上下文标配<br>Agent 能力 25.2 分<br>单价显著低于国际同类</div>
+      </div>
+      <div class="hub-sides">
+        <div class="hub-card">
+          <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4-3 5.5V17H8v-2.5C6.2 13 5 11.4 5 9a7 7 0 0 1 7-7z"/><path d="M8 21h8"/></svg>Hermes Agent</div>
+          <div class="d">Nous Research 开源，会自我成长、沉淀技能与记忆的个人型 Agent。</div>
+          <div class="k">路线 <b>① 开发者·个人助理</b></div>
+        </div>
+        <div class="hub-card">
+          <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><path d="m9 10 2 2 4-4"/></svg>Reasonix</div>
+          <div class="d">DeepSeek 原生的终端编码 Agent，围绕前缀缓存稳定性设计，长时运行省 Token。</div>
+          <div class="k">路线 <b>② 开发者·终端编码</b></div>
+        </div>
+        <div class="hub-card">
+          <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M5 16h14"/><circle cx="12" cy="8" r="1.4"/><circle cx="12" cy="16" r="1.4"/></svg>DeepSeek Harness</div>
+          <div class="d">DeepSeek 官方开源框架，"一切皆插件"：模型、工具、Agent Loop 全部可替换，省 Token 与自我改装。</div>
+          <div class="k">路线 <b>③ 开发者·框架工作台</b></div>
+        </div>
+        <div class="hub-card accent">
+          <div class="t"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>低代码平台（Dify / n8n / Open WebUI…）</div>
+          <div class="d">拖拽界面 + 知识库 + 预设工作流，无需写代码即可把 V4 Flash 变成员工日常工具；承接白天的实时问答与常规流程。</div>
+          <div class="k">路线 <b>④ 业务员工·零代码接入（白天）</b>，夜间数字分身由框架构建、经平台交付</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Identity ================= -->
+<section id="identity">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Identity · 三者是谁</div>
+      <h2>一个"会成长的助手"、一个"能省钱的编码器"、一个"可改装的框架"</h2>
+      <p class="lead">三句话定位三个开源项目——先搞清楚身份，再看适不适合你的岗位。</p>
+    </div>
+    <div class="grid3">
+      <article class="id-card h">
+        <div class="num">01</div>
+        <div class="name">Hermes Agent<small>Nous Research · GitHub 开源</small></div>
+        <div class="claim">"The agent that grows with you" —— 与你一起成长的智能体</div>
+        <ul>
+          <li>自进化单体 Agent：从对话与执行中学习，把经验固化为技能</li>
+          <li>四层内存设计 + 学习循环，工具"能自我修复"</li>
+          <li>可配置多种模型供应商，DeepSeek 系模型可直接接入</li>
+          <li>强调长期个人助理：越用越懂你，越用越省事</li>
+        </ul>
+        <div class="src">来源：<a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener">github.com/NousResearch/hermes-agent</a></div>
+      </article>
+
+      <article class="id-card">
+        <div class="num">02</div>
+        <div class="name">Reasonix<small>DeepSeek-Reasonix · 终端 Agent</small></div>
+        <div class="claim">DeepSeek 原生编码 Agent，围绕 prefix-cache 稳定性设计</div>
+        <ul>
+          <li>跑在终端里的 AI 编码助手，DeepSeek API 直连</li>
+          <li>核心卖点：前缀缓存（prefix-cache）稳定 → 长时运行、重复前缀命中缓存，Token 成本极低</li>
+          <li>面向高频编码场景：写代码、重构、解释、脚本化</li>
+          <li>"Leave it running" —— 设计目标就是长期挂机不重启</li>
+        </ul>
+        <div class="src">来源：<a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">github.com/esengine/DeepSeek-Reasonix</a></div>
+      </article>
+
+      <article class="id-card">
+        <div class="num">03</div>
+        <div class="name">DeepSeek Harness<small>DeepSeek 官方 · Agent 框架</small></div>
+        <div class="claim">"一切皆插件"：模型、工具、Agent Loop 全部可插拔</div>
+        <ul>
+          <li>DeepSeek 开源的首款 Agent 框架（开发者预览版），开源首日 28k+ Star</li>
+          <li>省 Token：上下文压缩、结果裁剪、缓存友好，长会话成本显著下降</li>
+          <li>Agent 能改装自己：工具、技能、循环策略均可由插件扩展</li>
+          <li>提供 Web GUI / CLI / 无头模式，支持子代理、工作流、沙箱与 MCP</li>
+        </ul>
+        <div class="src">来源：<a href="https://www.deepseek.com/harness/" target="_blank" rel="noopener">deepseek.com/harness</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Same ================= -->
+<section id="same">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Common Ground · 三者的同</div>
+      <h2>四个共性：它们其实是"同一类物种"</h2>
+      <p class="lead">先讲共性再讲差异，否则很容易误以为它们是三件完全不同的事。</p>
+    </div>
+    <div class="same-grid">
+      <div class="same-card">
+        <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <div>
+          <h4>同源：DeepSeek 生态</h4>
+          <p>三者都以 DeepSeek 模型为第一公民：Hermes Agent 可配 DeepSeek 供应商，Reasonix 原生直连，Harness 官方同源。换模型成本各不相同，但默认路径一致。</p>
+        </div>
+      </div>
+      <div class="same-card">
+        <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6 6 4-4 8 8"/><path d="M15 19h6v-6"/></svg></div>
+        <div>
+          <h4>同体：Agent 循环</h4>
+          <p>都是"工具调用 + 上下文管理 + 多轮任务"的 Agent Loop 架构，而不是单次问答的聊天机器人；都能自主规划步骤、调用工具、读取结果并继续。</p>
+        </div>
+      </div>
+      <div class="same-card">
+        <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div>
+          <h4>同质：都谈"省 Token"</h4>
+          <p>面向长时运行的 Agent 都绕不开成本：Hermes 做上下文管理，Reasonix 吃透前缀缓存，Harness 做压缩与裁剪。省 Token 是三者共同的技术命题。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Difference ================= -->
+<section id="difference">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Difference · 三者的异</div>
+      <h2>七维对比：定位、使用者、机制与门槛全部不同</h2>
+      <p class="lead">相同的是"开源 + Agent + DeepSeek"，不同的是"为谁而生"。这张表是选型的核心依据。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Hermes Agent × Reasonix × DeepSeek Harness 全方位对比</caption>
+        <thead>
+          <tr>
+            <th scope="col">对比维度</th>
+            <th scope="col" class="hl-th">Hermes Agent</th>
+            <th scope="col" class="hl-th">Reasonix</th>
+            <th scope="col" class="hl-th">DeepSeek Harness</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="dim">一句话定位</td>
+            <td>会自我成长的个人型 Agent</td>
+            <td>终端里的 DeepSeek 编码 Agent</td>
+            <td>一切皆插件的 Agent 框架工作台</td>
+          </tr>
+          <tr>
+            <td class="dim">出品方</td>
+            <td>Nous Research（社区开源）</td>
+            <td>社区开源（DeepSeek 原生优化）</td>
+            <td>DeepSeek 官方</td>
+          </tr>
+          <tr>
+            <td class="dim">核心机制</td>
+            <td>学习循环 + 四层内存 + 技能沉淀</td>
+            <td>前缀缓存稳定，长时运行不重启</td>
+            <td>模型/工具/Loop 插件化 + 上下文压缩</td>
+          </tr>
+          <tr>
+            <td class="dim">交互形态</td>
+            <td>本地 Agent 服务 / CLI / 多端接入</td>
+            <td>终端 CLI（npm 安装）</td>
+            <td>Web GUI / CLI / 无头模式</td>
+          </tr>
+          <tr>
+            <td class="dim">目标用户</td>
+            <td>想拥有"越用越聪明"助手的个体与开发者</td>
+            <td>高频写代码、在意 Token 成本的程序员</td>
+            <td>搭建复杂 Agent 系统与工作流的开发团队</td>
+          </tr>
+          <tr>
+            <td class="dim">省 Token 策略</td>
+            <td>上下文管理与经验复用，减少重复提问</td>
+            <td><span class="yes">前缀缓存命中</span>，长会话成本近"地板价"</td>
+            <td>压缩 + 结果裁剪 + 缓存友好</td>
+          </tr>
+          <tr>
+            <td class="dim">扩展方式</td>
+            <td>技能（Skills）沉淀与工具修复</td>
+            <td>终端工具与脚本（面向编码域）</td>
+            <td>插件体系：工具、模型、循环策略、MCP</td>
+          </tr>
+          <tr>
+            <td class="dim">上手门槛</td>
+            <td class="mid">中 · 需配置模型供应商</td>
+            <td class="mid">中 · 需熟悉终端</td>
+            <td class="mid">中高 · 开发者预览版，面向工程</td>
+          </tr>
+          <tr>
+            <td class="dim">适合谁</td>
+            <td>个人生产力 + 轻量自动化</td>
+            <td>编码效率 + 极致降本</td>
+            <td>企业级 Agent 系统与团队协作</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Role selection ================= -->
+<section id="roles">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">For Non-Technical Roles · 岗位选型</div>
+      <h2>营销 / 财务 / HR：不要碰 Agent 框架，选"平台 + 知识库"</h2>
+      <p class="lead">三个开源 Agent 的安装、配置、提示词工程都在开发者手上。非技术员工的正解是：<b style="color:var(--orange)">用开源低代码平台连接 DeepSeek V4 Flash API</b>，把复杂能力封装成对话框与流程。</p>
+    </div>
+    <div class="role-grid">
+
+      <a class="role-card role-link" href="marketing-dify-guide.html" aria-label="进入市场营销岗位 Dify 实操指南">
+        <div class="top">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>
+          <div>
+            <div class="role">市场营销</div>
+            <div class="en">Marketing</div>
+          </div>
+        </div>
+        <p class="scen">高频场景：品牌文案、竞品分析、社媒选题、活动方案、批量内容改写——需要"喂企业知识"的生成式工作台。</p>
+        <div class="pick">
+          <div class="p-label">推荐平台</div>
+          <b>Dify（首选）</b> · 拖拽式知识库 + 工作流 + Agent，接入 V4 Flash 后即可做"品牌语料问答、批量内容生成"。
+          <span class="why">备选：Open WebUI —— 轻量聊天门户，把 API Key 填进去即得一个团队 AI 助手。</span>
+        </div>
+        <div class="alt">落地形态：知识库上传品牌手册与历史推文 → 预设"文案生成"工作流 → 员工对话式取用。</div>
+        <span class="enter">进入实操指南
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="role-card role-link" href="finance-ai-guide.html" aria-label="进入财务管理岗位实操指南">
+        <div class="top">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h4"/></svg>
+          <div>
+            <div class="role">财务管理</div>
+            <div class="en">Finance</div>
+          </div>
+        </div>
+        <p class="scen">高频场景：制度与税务问答、报表口径解释、对账提醒、报销审核辅助——既要 AI 又要数据不出域。</p>
+        <div class="pick">
+          <div class="p-label">推荐平台</div>
+          <b>n8n（流程自动化）+ AnythingLLM / MaxKB（本地知识库）</b> · n8n 做"定时拉数据 → AI 解读 → 推送到群"的自动化；本地部署知识库保证财务数据安全。
+          <span class="why">备选：MaxKB 开箱即用，制度文档问答 30 分钟可上线。</span>
+        </div>
+        <div class="alt">落地形态：财务制度与税务资料进本地知识库 → n8n 每天自动生成资金/费用摘要 → 审批人收到 AI 初判。</div>
+        <span class="enter">进入实操指南
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <a class="role-card role-link" href="hr-ai-guide.html" aria-label="进入人力资源岗位实操指南">
+        <div class="top">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.5-3.5 2.5-5 5.5-5s5 1.5 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 .2 4.5 2 4.8 5"/></svg>
+          <div>
+            <div class="role">人力资源</div>
+            <div class="en">HR</div>
+          </div>
+        </div>
+        <p class="scen">高频场景：JD 撰写、简历初筛辅助、员工手册问答、制度咨询机器人——知识密集、模板化、重复度高。</p>
+        <div class="pick">
+          <div class="p-label">推荐平台</div>
+          <b>FastGPT 或 Dify（知识库 + 工作流）</b> · 简历解析、JD 生成、制度问答一条龙；MaxKB 适合先做"员工问答机器人"快速见效。
+          <span class="why">备选：n8n 挂简历文件流程，自动提取关键字段并打标。</span>
+        </div>
+        <div class="alt">落地形态：制度文档 + 岗位模板进知识库 → "招聘助手"与"制度问答"两个应用 → 全员可用。</div>
+        <span class="enter">进入实操指南
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= Path ================= -->
+<section id="path">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Rollout Path · 落地路径</div>
+      <h2>四步接上 DeepSeek V4 Flash：从 API Key 到全员可用</h2>
+      <p class="lead">全程不需要写代码，由 IT 或任一员工按此路径 1–2 天即可完成首个应用。</p>
+    </div>
+    <div class="path">
+      <div class="step">
+        <div class="n">1</div>
+        <h4>申请 API Key</h4>
+        <p>在 DeepSeek 开放平台注册并创建密钥，开通 <code>V4 Flash</code> 模型（单价低、百万级上下文，Agent 能力 25.2 分）。</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h4>自部署开源平台</h4>
+        <p>任选 Dify / n8n / Open WebUI / MaxKB 之一，<code>docker compose up</code> 一键起服务，浏览器即可管理。</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h4>配置模型供应商</h4>
+        <p>在平台"模型供应商"里填入 <code>Base URL + API Key + 模型名</code>（DeepSeek 提供 OpenAI 兼容接口，绝大多数平台原生支持）。</p>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <h4>建知识库 / 工作流</h4>
+        <p>上传岗位资料 → 配置提示词与流程 → 小范围试点 → 全员推广。三个开源 Agent 留给 IT 团队做深度自动化。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Emerging Trend ================= -->
+<section id="trend">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Emerging · 正在发生的新趋势</div>
+      <h2>从"实时问答"到"夜间数字分身"：员工开始需要"下班后接力干活"的 Agent</h2>
+      <p class="lead">前文解决的是"白天"：点开应用、提问、拿答案。正在发生的变化是——员工把任务<b style="color:var(--orange)">委托给数字分身</b>，让它在夜间跨越时差持续调研、整理、成稿，第二天上班直接收获成果。这时框架（Harness / Reasonix）的价值才真正显现。</p>
+    </div>
+
+    <div class="trend-note">
+      <div class="ic" style="flex:0 0 auto;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </div>
+      <div>
+        <div class="t-label">关键判断 · THE KEY SHIFT</div>
+        <p>数字分身 = <b>长时运行的 Agent 循环 + 大上下文 + 多源检索 + 定时触发 + 成果沉淀</b>。这五项恰好是 DeepSeek Harness 的核心能力（子代理并行、上下文压缩、插件工具、调度与沙箱）——<b>省 Token 在这类"整夜长会话"里不再是"省几毛钱"，而是决定任务能否跑完</b>。员工依然不直接操作框架，但框架在替他们工作。</p>
+      </div>
+    </div>
+
+    <div class="trend-grid">
+      <article class="trend-card">
+        <div class="top">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>
+          <div class="role">市场营销 · 跨时差情报员</div>
+        </div>
+        <span class="night">夜间任务 · 次日 08:00 交付</span>
+        <p class="scen">下班后，数字分身跨越时差调研海外自媒体热点：归纳 Reddit 讨论趋势、收集海外媒体新闻与名人动态，凌晨整理成"今日选题参考"，上班即有料可写。</p>
+        <div class="cap"><b>实现要点：</b>定时触发 + 多源检索（Reddit/新闻/社媒）+ 跨语言归纳 + 报告生成。
+          <span>分工：IT 用 Harness 编排"调研 Agent"，成果经 Dify/IM 次日推送营销人员。</span>
+        </div>
+      </article>
+
+      <article class="trend-card">
+        <div class="top">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <div class="role">人力资源 · 化书成课制作人</div>
+        </div>
+        <span class="night">连续任务 · 按周交付系列</span>
+        <p class="scen">把规划好的优秀书籍"化书成课"：数字分身连续工作，将全书拆解为知识框架，依次产出教案、教材、微课视频脚本与配套练习，形成完整课程系列。</p>
+        <div class="cap"><b>实现要点：</b>长文档解析 + 章节拆解 + 系列一致性 + 多步产物（大纲→教案→脚本→练习）。
+          <span>分工：Harness 长会话连续迭代，成果按系列目录沉淀，HR 每天验收增量。</span>
+        </div>
+      </article>
+
+      <article class="trend-card">
+        <div class="top">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h4"/></svg>
+          <div class="role">财务管理 · 宏观与竞对侦察兵</div>
+        </div>
+        <span class="night">夜间任务 · 次日 07:30 交付</span>
+        <p class="scen">夜间追踪宏观经济数据、调研竞争企业公开财报与动态，整理成"数据支撑简报"，第二天为真人财务的会议与决策提供更全的弹药。</p>
+        <div class="cap"><b>实现要点：</b>定时采集 + 多源核对（宏观指标/财报/公告）+ 结构化简报 + 数据来源标注。
+          <span>分工：Harness 调度子代理分头调研，结果经 n8n/MaxKB 汇总推送到财务团队。</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head" style="margin-bottom:24px;">
+      <div class="kicker">How It Works · 实现方法</div>
+      <h3 style="font-size:21px;font-weight:800;color:var(--navy);">数字分身怎么搭：员工下需求，IT 用框架编排，成果早晨交付</h3>
+    </div>
+    <div class="trend-path">
+      <div class="trend-step">
+        <div class="n"></div>
+        <h4>员工用自然语言描述需求</h4>
+        <p>例："每晚 22:00 调研 Reddit 与海外新闻，明早给我 10 个选题"——<b>不需要懂技术，只描述目标与交付物</b>。</p>
+      </div>
+      <div class="trend-step">
+        <div class="n"></div>
+        <h4>IT 用 Harness 编排成定时 Agent</h4>
+        <p>配置调度、子代理分工（检索/归纳/成稿）、工具与知识库，绑定 <b>V4 Flash</b>；Harness 的压缩与缓存让整夜长会话跑得完、花得少。</p>
+      </div>
+      <div class="trend-step">
+        <div class="n"></div>
+        <h4>夜间自动运行</h4>
+        <p>跨时差持续工作：多源检索、去重归纳、引用标注；长任务由 <b>Agent 循环自主推进</b>，遇错自我修正，无需人工值守。</p>
+      </div>
+      <div class="trend-step">
+        <div class="n"></div>
+        <h4>次日清晨成果交付</h4>
+        <p>报告/选题表/教案经 <b>Dify、MaxKB、企业微信或邮件</b>推送到员工终端——员工看到的是成果，不是框架。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Sources ================= -->
+<section class="sources" id="sources">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Evidence · 参考来源</div>
+      <h2>资料与依据</h2>
+    </div>
+    <ul>
+      <li>Hermes Agent（Nous Research）：<a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener">github.com/NousResearch/hermes-agent</a> · <a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/" target="_blank" rel="noopener">官方中文文档</a></li>
+      <li>Reasonix（DeepSeek-Reasonix）：<a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">github.com/esengine/DeepSeek-Reasonix</a></li>
+      <li>DeepSeek Harness：<a href="https://www.deepseek.com/harness/" target="_blank" rel="noopener">DeepSeek Harness 开发者预览版</a> · <a href="https://www.infoq.cn/article/de9AljWc4ejW2KAyW8dD" target="_blank" rel="noopener">InfoQ：模型、工具、Agent Loop 全是插件</a></li>
+      <li>DeepSeek V4 Flash 正式版：<a href="https://www.donews.com/news/detail/4/6655359.html" target="_blank" rel="noopener">DoNews：Agent 能力 25.2 分，价格低于国际竞品</a></li>
+      <li>开源平台对比：<a href="https://aiho.net/review/ai-agent-platforms-2026-landscape.html" target="_blank" rel="noopener">2026 AI Agent 平台选型（14 款实测）</a> · <a href="https://cloud.tencent.com.cn/developer/article/2441799" target="_blank" rel="noopener">MaxKB / Dify / FastGPT / RAGFlow / Anything-LLM 对比</a></li>
+      <li>DeepSeek V4 API 接入：<a href="https://www.banwago.net/6692.html" target="_blank" rel="noopener">Dify / Open WebUI 部署与 V4 接入教程</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= Takeaway ================= -->
+<footer class="takeaway">
+  <div class="container">
+    <div class="bar">
+      <div class="ic">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-13h-7l1-7z"/></svg>
+      </div>
+      <div>
+        <div class="t-label">核心结论 · KEY TAKEAWAY</div>
+        <p>Hermes Agent、Reasonix 与 DeepSeek Harness 是同源的三种开发者物种，<b>没有一个需要非技术员工直接操作</b>。营销、财务、HR 接入 DeepSeek V4 Flash 的入口是 <b>开源低代码平台 + 本地知识库</b>：Dify 管内容、n8n 管流程、MaxKB 管问答。而正在发生的演进是：当需求从"白天问答"升级为 <b>夜间数字分身</b>（跨时差调研、化书成课、宏观与竞对追踪），框架（Harness/Reasonix）将接管"长时运行 + 省 Token + 定时编排"，再把成果交回平台交付给员工——<b>员工不碰框架，却享受框架的产出</b>。</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<footer class="site">
+  <div class="container">Navy Executive Visuals · DeepSeek Harness 生成 · 2026-08</div>
+</footer>
+
+</body>
+</html>

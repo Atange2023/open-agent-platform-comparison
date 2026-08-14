@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人力资源 AI 助手实操指南：FastGPT/Dify + MaxKB + DeepSeek V4 Flash 从零到上线</title>
+<meta name="description" content="面向 0 基础人力资源从业者的图文教程：部署 FastGPT 或 Dify，接入 DeepSeek V4 Flash API，建立 HR 知识库，实现 JD 生成、简历初筛辅助、员工手册问答、制度咨询机器人等 AI 工作。">
+<style>
+/* ============ Design Tokens (navy-executive-visuals) ============ */
+:root{
+  --navy:#0B1F44;
+  --deep-navy:#07152F;
+  --navy-2:#102A56;
+  --orange:#F28C18;
+  --muted:#64748B;
+  --border:#D8E1EC;
+  --surface:#FFFFFF;
+  --bg:#F8FAFC;
+  --radius:16px;
+  --shadow:0 6px 24px rgba(11,31,68,.08);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--navy);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1100px;margin:0 auto;padding:0 24px;}
+
+/* ============ Hero ============ */
+.hero{
+  background:
+    radial-gradient(1000px 420px at 85% -10%, rgba(242,140,24,.16), transparent 60%),
+    linear-gradient(135deg,var(--deep-navy) 0%,var(--navy) 55%,var(--navy-2) 100%);
+  color:#fff;
+  padding:72px 0 60px;
+}
+.hero .back{
+  display:inline-flex;align-items:center;gap:8px;
+  color:#C9D6EA;text-decoration:none;font-size:13.5px;font-weight:600;
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 16px;
+  margin-bottom:24px;transition:.2s;
+}
+.hero .back:hover{background:rgba(255,255,255,.1);color:#fff;}
+.hero .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);
+  border-radius:999px;padding:6px 16px;font-size:13px;letter-spacing:.12em;
+  color:#C9D6EA;margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(26px,3.8vw,44px);
+  line-height:1.25;font-weight:800;max-width:1000px;letter-spacing:.01em;
+}
+.hero h1 .hl{color:var(--orange);}
+.hero .sub{
+  margin-top:20px;font-size:clamp(15px,1.5vw,18px);color:#C9D6EA;
+  max-width:860px;
+}
+.hero .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;}
+.hero .meta span{
+  border:1px solid rgba(255,255,255,.2);border-radius:8px;
+  padding:6px 14px;font-size:13px;color:#E4EBF5;background:rgba(255,255,255,.05);
+}
+
+/* ============ Section scaffolding ============ */
+section{padding:60px 0;}
+section:nth-of-type(even){background:#fff;}
+.section-head{margin-bottom:34px;}
+.kicker{
+  font-size:13px;letter-spacing:.18em;color:var(--orange);font-weight:700;
+  text-transform:uppercase;margin-bottom:10px;
+}
+.section-head h2{
+  font-size:clamp(21px,2.4vw,30px);font-weight:800;color:var(--navy);line-height:1.3;
+}
+.section-head .lead{color:var(--muted);margin-top:10px;font-size:15px;max-width:880px;}
+
+/* ============ Roadmap (progression) ============ */
+.roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:8px;}
+.road-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 14px;text-align:center;box-shadow:var(--shadow);
+}
+.road-item .n{
+  font-size:12px;font-weight:800;color:#fff;background:var(--navy);
+  width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;
+}
+.road-item .t{font-size:13px;font-weight:700;color:var(--navy-2);}
+.road-item .d{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.road-item.hot .n{background:var(--orange);}
+
+/* ============ Step cards ============ */
+.step{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px;box-shadow:var(--shadow);margin-bottom:26px;
+}
+.step-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.step-num{
+  flex:0 0 auto;width:40px;height:40px;border-radius:10px;
+  background:var(--navy);color:#fff;font-weight:800;font-size:17px;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-head h3{font-size:19px;font-weight:800;color:var(--navy);}
+.step-head .goal{font-size:13px;color:var(--muted);display:block;font-weight:600;margin-top:2px;}
+.step p.body{font-size:14.5px;color:var(--navy);margin-bottom:12px;}
+.step p.body b{color:var(--navy-2);}
+.step .tip{
+  background:rgba(242,140,24,.09);border:1px solid rgba(242,140,24,.35);
+  border-radius:10px;padding:13px 16px;font-size:13.5px;color:var(--navy);margin-top:14px;
+}
+.step .tip b{color:var(--orange);}
+.step .warn{
+  background:rgba(11,31,68,.05);border:1px solid var(--border);
+  border-radius:10px;padding:13px 16px;font-size:13.5px;color:var(--navy);margin-top:14px;
+}
+.step .warn b{color:var(--orange);}
+.extend{
+  display:flex;gap:16px;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 24px;box-shadow:var(--shadow);margin-top:34px;
+}
+.extend b{color:var(--navy-2);}
+.extend p{font-size:13.5px;color:var(--muted);}
+.extend a{color:var(--orange);font-weight:800;text-decoration:none;border-bottom:1px dotted rgba(242,140,24,.6);}
+
+/* code blocks */
+pre{
+  background:var(--deep-navy);color:#E4EBF5;border-radius:10px;
+  padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.7;margin:12px 0;
+  font-family:Consolas,Menlo,monospace;
+}
+pre .cm{color:#7D93B8;}
+pre .ok{color:#7BC47F;}
+code.inline{
+  font-family:Consolas,Menlo,monospace;font-size:12.5px;background:var(--bg);
+  border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--navy-2);
+}
+
+/* checklist */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:10px;margin:10px 0 4px;}
+.checklist li{
+  font-size:14px;color:var(--navy);padding-left:30px;position:relative;
+}
+.checklist li::before{
+  content:"";position:absolute;left:2px;top:3px;width:18px;height:18px;
+  border:2px solid var(--navy);border-radius:5px;
+}
+.checklist li.done::after{
+  content:"✓";position:absolute;left:5px;top:0;color:var(--orange);font-weight:800;font-size:14px;
+}
+
+/* sub-steps (numbered inline) */
+ol.sub{list-style:none;counter-reset:sub;display:flex;flex-direction:column;gap:12px;margin:10px 0;}
+ol.sub>li{
+  counter-increment:sub;font-size:14px;color:var(--navy);padding-left:40px;position:relative;
+}
+ol.sub>li::before{
+  content:counter(sub);
+  position:absolute;left:0;top:0;width:26px;height:26px;border-radius:7px;
+  background:var(--navy-2);color:#fff;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+ol.sub>li b{color:var(--navy-2);}
+
+/* ============ Scenario map ============ */
+.scen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.scen-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.scen-card .t{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:16.5px;}
+.scen-card .type{
+  display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;
+  background:rgba(242,140,24,.12);color:var(--orange);border-radius:6px;padding:3px 10px;
+  align-self:flex-start;
+}
+.scen-card p{font-size:13.5px;color:var(--muted);}
+.scen-card .prompt{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;font-size:12.5px;color:var(--navy-2);line-height:1.6;
+}
+.scen-card .prompt b{display:block;font-size:11px;letter-spacing:.1em;color:var(--orange);margin-bottom:6px;}
+
+/* ============ Pitfalls ============ */
+.pit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.pit-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);
+}
+.pit-card .p-label{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--orange);margin-bottom:8px;}
+.pit-card h4{font-size:15.5px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.pit-card p{font-size:13.5px;color:var(--muted);}
+.pit-card p b{color:var(--navy);}
+
+/* ============ Takeaway ============ */
+.takeaway{
+  background:var(--deep-navy);color:#fff;padding:48px 0;
+}
+.takeaway .bar{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--radius);padding:26px 30px;display:flex;gap:20px;align-items:flex-start;
+}
+.takeaway .ic{flex:0 0 auto;}
+.takeaway .t-label{font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--orange);margin-bottom:10px;}
+.takeaway p{font-size:clamp(15px,1.7vw,19px);line-height:1.65;font-weight:600;}
+.takeaway p b{color:var(--orange);}
+
+footer.site{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:26px 0;text-align:center;font-size:12.5px;color:var(--muted);
+}
+
+/* ============ Responsive ============ */
+@media (max-width:1024px){
+  .roadmap{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:760px){
+  .hero{padding:56px 0 48px;}
+  .roadmap{grid-template-columns:repeat(2,1fr);}
+  .scen-grid,.pit-grid{grid-template-columns:1fr;}
+  section{padding:44px 0;}
+  .step{padding:22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Hero ================= -->
+<header class="hero">
+  <div class="container">
+    <a class="back" href="agent-platform-comparison.html#roles">← 返回总览：开源 Agent 选型简报</a>
+    <div class="eyebrow">HR × FastGPT/Dify × MaxKB × DeepSeek V4 Flash · 实操指南</div>
+    <h1>一个下午上线：HR 用 <span class="hl">知识库 + 工作流</span> 把 DeepSeek V4 Flash 变成招聘与员工服务助手</h1>
+    <p class="sub">面向完全不会写代码的 HR：部署 FastGPT 或 Dify，接入 V4 Flash，建立 HR 知识库（制度、JD、评估标准），落地 JD 生成、简历初筛辅助、员工手册问答、制度咨询机器人等场景——招聘助手帮您节省重复劳动，制度机器人让员工自己查答案。</p>
+    <div class="meta">
+      <span>全程零代码 · 拖拽式操作</span>
+      <span>预计耗时：60–90 分钟</span>
+      <span>组合：FastGPT/Dify + MaxKB + V4 Flash</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= Roadmap ================= -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Roadmap · 六步路线图</div>
+      <h2>HR 的路线以"知识复用"为主线：先建库，再生成，最后做机器人</h2>
+      <p class="lead">HR 场景 = 大量模板化文档（JD、制度、手册）+ 高重复咨询（员工提问）。先喂知识、再搭生成、最后把问答变成机器人。</p>
+    </div>
+    <div class="roadmap">
+      <div class="road-item"><div class="n">1</div><div class="t">准备 API Key</div><div class="d">DeepSeek 开放平台</div></div>
+      <div class="road-item"><div class="n">2</div><div class="t">部署平台</div><div class="d">FastGPT / Dify</div></div>
+      <div class="road-item"><div class="n">3</div><div class="t">接入 V4 Flash</div><div class="d">模型 + Embedding</div></div>
+      <div class="road-item hot"><div class="n">4</div><div class="t">HR 知识库</div><div class="d">制度·JD·手册</div></div>
+      <div class="road-item"><div class="n">5</div><div class="t">招聘工作流</div><div class="d">JD 生成·简历初筛</div></div>
+      <div class="road-item"><div class="n">6</div><div class="t">发布机器人</div><div class="d">员工问答·验收</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 1 ================= -->
+<section id="step1">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <h3>准备 DeepSeek API Key<span class="goal">目标：拿到 sk- 开头的密钥，能在平台看到余额</span></h3>
+      </div>
+      <p class="body">三步完成：注册 → 建 Key → 充值。HR 场景调用量大（简历批量处理），但单次都很短，V4 Flash 的成本优势明显。</p>
+      <ol class="sub">
+        <li>打开 <b>DeepSeek 开放平台</b>（<code class="inline">platform.deepseek.com</code>）注册登录；</li>
+        <li><b>API Keys</b> → <b>创建 API Key</b> → 复制并保存（建议存入团队共享密码库，供多人使用）；</li>
+        <li><b>充值</b>（如 ¥50）——JD 生成与制度问答都是轻量调用；</li>
+        <li>记录当前对话模型标识（常见 <code class="inline">deepseek-chat</code>；V4 Flash 独立型号以官方文档为准）。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>API Key、Base URL（<code class="inline">https://api.deepseek.com</code>）、模型名三样齐备。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 2 ================= -->
+<section id="step2">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <h3>部署 FastGPT 或 Dify<span class="goal">目标：浏览器能打开平台界面，注册管理员账号</span></h3>
+      </div>
+      <p class="body"><b>HR 推荐 FastGPT 或 Dify</b>：两者都是开源低代码平台，支持知识库 + 工作流 + 聊天助手，中文生态好。选型建议：</p>
+      <ul class="checklist">
+        <li class="done"><b>FastGPT</b>——知识库问答与工作流体验顺手，模板多，适合 HR 快速上手（本指南以其为例）</li>
+        <li class="done"><b>Dify</b>——若团队同时要给其他部门共用，Dify 的多应用管理更强，操作方式与营销指南一致</li>
+        <li class="done"><b>MaxKB</b>——若只想先上线"员工制度问答机器人"，MaxKB 最轻，30 分钟见效</li>
+      </ul>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">2.1 安装 Docker Desktop（若已装可跳过）</h4>
+      <ol class="sub">
+        <li>下载安装 <b>Docker Desktop for Windows</b>，重启一次电脑；</li>
+        <li>终端输入 <code class="inline">docker --version</code> 验证。</li>
+      </ol>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">2.2 一键启动 FastGPT（社区版）</h4>
+<pre>git clone https://github.com/labring/FastGPT
+cd FastGPT/projects/app
+docker compose up -d</pre>
+      <ol class="sub">
+        <li>首次启动会自动拉取镜像并初始化数据库（约 5–10 分钟）；</li>
+        <li>浏览器访问 <code class="inline">http://localhost:3000</code>（FastGPT 默认端口），注册管理员账号并登录；</li>
+        <li>确认左侧菜单包含"知识库 / 应用 / 工作流"。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>能登录 FastGPT 主界面。若选择 Dify，操作路径与营销指南第 2–5 步完全一致（Docker 部署 → <code class="inline">http://localhost/install</code> 注册）。</div>
+      <div class="warn"><b>提示：</b>FastGPT 社区版各版本端口与初始化方式略有差异，以官方文档为准；公司网络限制 GitHub 时用 gitee 镜像。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 3 ================= -->
+<section id="step3">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">3</div>
+        <h3>接入 DeepSeek V4 Flash<span class="goal">目标：模型列表可选 V4 Flash，测试对话正常</span></h3>
+      </div>
+      <p class="body">在 FastGPT 中配置模型供应商（支持 OpenAI 兼容模式），步骤与营销指南一致。</p>
+      <ol class="sub">
+        <li>FastGPT → 右上角头像 → <b>账号与模型设置</b>（或"模型管理"）；</li>
+        <li>添加 <b>对话模型</b>：供应商选 DeepSeek（或 OpenAI 兼容），填入 API Key、Base URL <code class="inline">https://api.deepseek.com</code>、模型名；</li>
+        <li>保存后<b>测试</b>对话，能回复即成功；</li>
+        <li><b>重要：</b>知识库需要 <b>Embedding 模型</b>，DeepSeek 不提供 Embedding 接口，二选一：</li>
+      </ol>
+      <ul class="checklist">
+        <li>本地方案：Docker 跑 <code class="inline">ollama pull bge-m3</code>，在平台添加 Ollama 供应商选 <code class="inline">bge-m3</code>（免费、数据不出域，推荐）</li>
+        <li>云方案：添加任一 OpenAI 兼容 Embedding 服务</li>
+      </ul>
+      <div class="tip"><b>验收：</b>对话模型与 Embedding 模型均测试通过。FastGPT 的模型配置会区分"对话模型 / 向量模型（Embedding）"两类入口。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 4 ================= -->
+<section id="step4">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">4</div>
+        <h3>建立 HR 知识库<span class="goal">目标：制度库与岗位库可检索，问答能命中原文</span></h3>
+      </div>
+      <p class="body"><b>HR 知识库是"招聘助手"与"制度机器人"的共同大脑</b>。建议按用途拆库，权限分开管理。</p>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:14px 0 8px;">4.1 建三个库</h4>
+      <ul class="checklist">
+        <li><b>制度库</b>：员工手册、考勤/请假/报销/福利制度、入离职流程（供全员问答，注意脱敏）</li>
+        <li><b>岗位库</b>：现有 JD 模板、岗位职责说明书、任职资格标准（供 JD 生成与简历初筛）</li>
+        <li><b>评估库</b>：面试评估表、胜任力模型、薪酬带宽说明（仅 HR 内部使用）</li>
+      </ul>
+      <h4 style="font-size:15px;color:var(--navy-2);margin:16px 0 8px;">4.2 建库并上传</h4>
+      <ol class="sub">
+        <li>FastGPT → <b>知识库</b> → <b>新建</b> → 依次建三个库；</li>
+        <li>上传文件（PDF/Word/TXT），分段与索引保持默认；</li>
+        <li>召回测试：在制度库问"年假怎么算"，能返回员工手册对应条款即成功；</li>
+        <li>岗位库建议上传 5–10 份高质量历史 JD 作为生成范本。</li>
+      </ol>
+      <div class="tip"><b>验收：</b>三个库可检索。制度库全员可见、岗位库 HR 可见、评估库仅核心 HR 可见（权限在应用层控制）。</div>
+      <div class="warn"><b>合规提醒：</b>员工个人信息（简历、薪酬、绩效）<b>不要直接入库</b>。知识库只放制度与岗位模板；简历初筛通过工作流处理，处理完即清理。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 5 ================= -->
+<section id="step5">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Scenarios · HR 场景落地</div>
+      <h2>六个场景：对话生成 + 批量工作流 + 全员机器人</h2>
+      <p class="lead">JD 与面试题用"聊天助手"，简历初筛用"工作流"（批量处理），制度问答做成"员工机器人"。</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">5</div>
+        <h3>搭建聊天助手（FastGPT 通用方法）<span class="goal">JD 生成 / 面试题 / 制度机器人共用此方法</span></h3>
+      </div>
+      <ol class="sub">
+        <li>FastGPT → <b>应用</b> → <b>新建应用</b> → 选"简单对话"或"知识库问答"；</li>
+        <li>绑定对应知识库（岗位库 / 制度库）；</li>
+        <li>在提示词中声明角色与输出格式（参考下方各场景模板）；</li>
+        <li>调试满意 → <b>发布</b>，得到网页链接或 API。</li>
+      </ol>
+    </div>
+
+    <div class="scen-grid">
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>JD 生成助手</div>
+        <span class="type">聊天助手 · 对话生成</span>
+        <p>输入岗位名称与要求关键词，AI 参照岗位库中的历史 JD 模板，输出结构化招聘 JD。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是资深招聘专家。基于"岗位库"中的历史 JD 模板生成新 JD：输入岗位名与关键词后，输出职位概述、职责、任职要求、加分项、薪资范围写法，语气专业，避免歧视性表述。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>简历初筛工作流</div>
+        <span class="type">工作流 · 批量处理</span>
+        <p>一次上传多份简历 PDF，AI 按岗位标准提取关键字段并打标，输出候选对比表供 HR 复核。</p>
+        <div class="prompt"><b>工作流节点</b>开始（文件批量上传）→ 文档解析 → LLM（提示词：按"岗位库"中该岗位的任职资格，逐份提取：姓名/经验年限/核心技能/匹配点/风险点，输出 Markdown 表格；<b>仅供初筛参考，最终由 HR 决定</b>）→ 结束。模型选 V4 Flash。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>员工制度问答机器人</div>
+        <span class="type">聊天助手 · 全员可用</span>
+        <p>员工手册与制度做成机器人：年假、报销、考勤、入离职，员工自己问，HR 少当"客服"。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是公司 HR 制度助手。只依据"制度库"原文回答并注明条款出处；资料未收录时明确告知，不编造。回答简洁，适合企业内部问答。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.5-3.5 2.5-5 5.5-5s5 1.5 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3 .2 4.5 2 4.8 5"/></svg>面试问题助手</div>
+        <span class="type">聊天助手 · 对话生成</span>
+        <p>输入岗位与候选人背景，AI 基于胜任力模型生成行为面试题与评估要点。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是面试官培训师。基于"评估库"中的胜任力模型，针对用户输入的岗位生成：5 个行为面试问题（STAR 导向）、每题考察的能力维度、理想回答要点、需要追问的信号。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><circle cx="18" cy="15" r="2.6"/></svg>批量话术改写</div>
+        <span class="type">工作流 · 批量处理</span>
+        <p>入职通知、offer 邮件、离职面谈提纲等模板，一次粘贴多段，统一为专业 HR 语气。</p>
+        <div class="prompt"><b>工作流节点</b>开始（输入：多段文本）→ LLM（提示词：逐段改写为专业、温和、合规的 HR 沟通语气，保留关键信息，输出表格：原文|改写后|改动说明）→ 结束。</div>
+      </article>
+
+      <article class="scen-card">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 8h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 14 2 2 4-4"/></svg>入离职流程助手</div>
+        <span class="type">聊天助手 · HR 内部</span>
+        <p>输入"入职/离职"，AI 按制度库给出完整流程清单、所需材料与时间节点，新人 HR 也能照做。</p>
+        <div class="prompt"><b>系统提示词模板</b>你是 HR 流程助手。依据"制度库"中的入离职流程文件，输出分步清单：发起人、材料、系统操作、时间节点、注意事项，并标注依据文件。</div>
+      </article>
+    </div>
+
+    <div class="step" style="margin-top:26px;">
+      <div class="tip" style="margin-top:0;"><b>简历初筛工作流速成：</b>应用 → 新建 → <b>工作流</b> → 画布拖入"开始（文件）→ 文档解析 → LLM → 结束" → LLM 节点粘贴上方提示词并绑定岗位库 → 预览上传 2–3 份测试简历 → 核对表格输出 → 发布。整个流程拖拽完成，无需代码。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Step 6 ================= -->
+<section id="step6">
+  <div class="container">
+    <div class="step">
+      <div class="step-head">
+        <div class="step-num">6</div>
+        <h3>发布与合规验收<span class="goal">目标：全员能用到制度机器人，招聘工具仅 HR 可见，简历处理即用即清</span></h3>
+      </div>
+      <ol class="sub">
+        <li><b>分层发布：</b>"员工制度问答机器人"发布为全员网页应用（或接入企业微信/飞书）；JD 生成、简历初筛、面试题、入离职流程设为<b>仅 HR 登录访问</b>；</li>
+        <li><b>简历数据治理：</b>初筛工作流不持久化简历内容，处理完即清理；提示词要求不输出身份证号、手机号等敏感信息（如需保留联系方式，单独脱敏处理）；</li>
+        <li><b>合规红线：</b>JD 与初筛标准中<b>不得出现年龄、性别、婚育等歧视性表述</b>（提示词中显式禁止）；AI 初筛结果仅供 HR 参考，录用决策必须人工完成；</li>
+        <li><b>验收：</b>用同事账号实测制度机器人命中原文；用测试简历跑通初筛工作流；确认非 HR 账号无法访问评估库相关应用。</li>
+      </ol>
+      <div class="tip"><b>验收标准：</b>制度机器人问答准确率达标（抽查 10 题至少 9 题引用正确条款）；招聘助手帮助 HR 把 JD 撰写与初筛时间缩短一半以上。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Pitfalls ================= -->
+<section id="pitfalls">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">Pitfalls · 避坑清单</div>
+      <h2>HR 场景的七个红线，卡住时先看这里</h2>
+    </div>
+    <div class="pit-grid">
+      <div class="pit-card">
+        <div class="p-label">坑 1</div>
+        <h4>简历敏感信息入库</h4>
+        <p>简历含身份证号、联系方式、薪酬等个人信息。<b>禁止直接入库</b>；初筛工作流即用即清，提示词要求不输出敏感字段。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 2</div>
+        <h4>AI 初筛当"结论"</h4>
+        <p>简历匹配度只能做<b>初筛参考</b>，录用决策必须人工。工作流输出加"仅供 HR 复核"声明，并保留人工确认环节。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 3</div>
+        <h4>JD 出现歧视性表述</h4>
+        <p>提示词<b>显式禁止年龄/性别/婚育等限制</b>；发布前人工审一遍 AI 生成的 JD，防止模型输出不合规内容。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 4</div>
+        <h4>Embedding 模型缺失</h4>
+        <p>与营销/财务相同：DeepSeek 不提供 Embedding。<b>必须另配向量模型</b>（本地 Ollama + bge-m3 最省事），否则知识库无法索引。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 5</div>
+        <h4>制度库权限失控</h4>
+        <p>评估库（薪酬、绩效）<b>只挂给 HR 内部应用</b>。权限在应用层控制，不要把所有库都绑到全员机器人上。</p>
+      </div>
+      <div class="pit-card">
+        <div class="p-label">坑 6</div>
+        <h4>制度更新不同步</h4>
+        <p>制度改版后<b>立即重新上传并重建索引</b>；在提示词中要求"依据最新版本回答"，避免员工问到旧条款。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="extend">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <p><b>延伸 · 正在发生的新趋势：</b>本指南覆盖"白天知识库 + 工作流"落地。当 HR 需求升级为<b>夜间数字分身</b>——下班后让 AI 连续工作，把优秀书籍"化书成课"产出教案、教材与微课脚本系列——实现方法见总览页 <a href="agent-platform-comparison.html#trend">"夜间数字分身"趋势章节 →</a></p>
+  </div>
+</div>
+
+</main>
+
+<!-- ================= Takeaway ================= -->
+<footer class="takeaway">
+  <div class="container">
+    <div class="bar">
+      <div class="ic">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F28C18" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-13h-7l1-7z"/></svg>
+      </div>
+      <div>
+        <div class="t-label">核心结论 · KEY TAKEAWAY</div>
+        <p>HR 接入 AI 的路径是 <b>"知识库打底 + 工作流提效 + 机器人减负"</b>：FastGPT/Dify 承载 JD 生成、简历初筛、话术改写等生成型工作，MaxKB 轻装上线员工制度问答机器人，DeepSeek V4 Flash 提供低成本引擎。HR 的 AI 不是取代判断，而是<b>把重复劳动与员工高频咨询交给系统，把人还给招聘与员工关系</b>。</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<footer class="site">
+  <div class="container">Navy Executive Visuals · DeepSeek Harness 生成 · 2026-08 · 本指南基于 FastGPT / Dify / MaxKB 通用操作流程编写，具体界面以所部署版本为准</div>
+</footer>
+
+</body>
+</html>
